@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sale · UnconventionArt</title>
-<meta name="description" content="Le sale di UnconventionArt: stampe grandi in stanze bianche, da visitare anche insieme.">
+<meta name="description" content="Le sale di UnconventionArt: una hall, una promenade con luce dall'alto e sale bianche con stampe grandi, da visitare anche insieme.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UnconventionArt">
 <meta property="og:title" content="Sale · UnconventionArt">
@@ -29,7 +29,7 @@
 </header>
 <main>
   <h1 class="nascosto">Le sale di UnconventionArt</h1>
-  <canvas id="scena" tabindex="0" aria-label="Sala 3D. Tocca una stampa per metterti davanti all'opera; trascina per guardarti intorno; tasti freccia per muoverti. Le stesse opere sono nella pagina Opere."></canvas>
+  <canvas id="scena" tabindex="0" aria-label="Edificio 3D: hall, promenade e sale. Tocca il pavimento per camminare, una stampa per metterti davanti all'opera; trascina per guardarti intorno; tasti freccia per muoverti; il pulsante Sale apre la pianta. Le stesse opere sono nella pagina Opere."></canvas>
   <div id="velo" aria-hidden="true"></div>
 
   <section id="soglia" class="foglio" hidden aria-labelledby="soglia-titolo">
@@ -52,16 +52,30 @@
   <div id="comandi" class="barra-bassa" hidden>
     <button type="button" id="prec" aria-label="Opera precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <p id="didascalia"></p>
-    <a id="scheda" class="btn" href="opere.html" hidden>Scheda</a>
-    <button type="button" id="torna" hidden>Sala</button>
+    <button type="button" id="ingrandisci" aria-label="Guarda a tutto schermo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button type="button" id="torna" aria-label="Torna alla sala" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <button type="button" id="succ" aria-label="Opera successiva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
+  <div id="joystick" class="joystick" role="group" aria-label="Joystick: trascina per camminare" hidden><span id="joystick-knob"></span><span class="joystick-scritta" aria-hidden="true">Cammina</span></div>
   <p id="annuncio" class="nascosto" aria-live="polite"></p>
 </main>
 <dialog id="sale" aria-labelledby="sale-titolo">
   <h2 id="sale-titolo">Le sale</h2>
+  <div id="pianta"></div>
   <ul id="lista-sale"></ul>
+  <section id="arredi" hidden aria-labelledby="arredi-titolo">
+    <h3 id="arredi-titolo">Arredi</h3>
+    <ul id="lista-arredi"></ul>
+  </section>
   <form method="dialog"><button class="btn">Chiudi</button></form>
+</dialog>
+<dialog id="visore" aria-label="Opera a tutto schermo">
+  <div class="visore-tela"><img alt="" decoding="async"></div>
+  <div class="visore-cartellino">
+    <p><strong id="visore-autore"></strong> <span id="visore-titolo"></span></p>
+    <ul id="visore-crediti"></ul>
+    <form method="dialog" class="visore-azioni"><a id="visore-scheda" class="btn" href="opere.html">Scheda</a><button class="btn pieno">Chiudi</button></form>
+  </div>
 </dialog>
 <dialog id="social-space" class="social-dialog" aria-label="Incontri"></dialog>
 </body>
