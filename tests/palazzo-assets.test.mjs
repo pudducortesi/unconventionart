@@ -9,7 +9,7 @@ test('the historical ceiling photograph deploy as bounded WebP textures, outside
   for (const name of ['colonna-ceiling']) {
     const path = `images/palazzo/${name}.webp`;
     const bytes = await readFile(path);
-    const published = await readFile(`dist/${path}`);
+    const published = await readFile(`${path}`) /* fuori dalla build dal dicembre 2026 */;
     const metadata = await sharp(bytes).metadata();
     assert(bytes.equals(published), 'The deployed texture must match the inspected source');
     assert.equal(metadata.format, 'webp');

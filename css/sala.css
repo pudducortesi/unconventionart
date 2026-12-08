@@ -1,0 +1,61 @@
+@import "./social.css";
+/* Sale «Plastico»: interfaccia minima sopra una stanza bianca. Colori e caratteri della facciata. */
+@font-face{font-family:"Shoulders";src:url(../facciata/fonts/BigShoulders-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Instrument";src:url(../facciata/fonts/InstrumentSans-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument";src:url(../facciata/fonts/InstrumentSans-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--carta:#fff;--gesso:#f2f1ee;--filo:#e4e2dd;--grafite:#6b6964;--pigmento:#0b0b0a;--lacca:#c2321c}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--carta);color:var(--pigmento);font:400 16px/1.4 "Instrument",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.nascosto{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.salta{position:absolute;left:-999px;top:8px;background:var(--pigmento);color:var(--carta);padding:8px 12px;z-index:30}
+.salta:focus{left:8px}
+#scena{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#velo{position:fixed;inset:0;background:var(--carta);opacity:0;pointer-events:none;transition:opacity .26s}
+#velo.su{opacity:1;transition:none}
+.barra-alta{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:linear-gradient(rgba(255,255,255,.95),rgba(255,255,255,0))}
+.barra-alta img{height:32px;width:auto;display:block}
+.barra-alta nav{display:flex;gap:6px}
+.barra-alta nav>*,.barra-bassa button,.barra-bassa .btn{font:700 14px/1 "Instrument",system-ui,sans-serif;min-height:44px;min-width:44px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--pigmento);background:var(--carta);color:var(--pigmento);text-decoration:none;cursor:pointer}
+.barra-bassa{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.96) 35%)}
+.barra-bassa[hidden],[hidden]{display:none!important}
+.barra-bassa svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2}
+#didascalia{flex:1;min-width:0;font-size:14px;line-height:1.25;overflow:hidden}
+#didascalia strong{font:700 17px/1 "Shoulders",sans-serif;text-transform:uppercase;letter-spacing:.04em;margin-right:6px}
+#didascalia a{text-decoration:none;display:block}
+#didascalia a span{display:block;color:var(--grafite);font-style:italic;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#didascalia>span{color:var(--grafite)}
+button:focus-visible,a:focus-visible,#scena:focus-visible,input:focus-visible{outline:2px solid var(--pigmento);outline-offset:2px}
+.foglio{position:fixed;z-index:20;left:0;right:0;bottom:0;background:var(--carta);border-top:1px solid var(--filo);padding:24px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.08)}
+.foglio h2{font:700 34px/1 "Shoulders",sans-serif;text-transform:uppercase;margin-bottom:10px}
+.foglio p{margin-bottom:14px;max-width:34em}
+.foglio .piccolo{font-size:14px;color:var(--grafite)}
+.foglio form{display:grid;gap:14px;margin:6px 0 16px;max-width:420px}
+.spunta{display:flex;gap:12px;align-items:center;font-size:17px;min-height:44px}
+.spunta input{width:24px;height:24px;accent-color:var(--pigmento)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 18px;border:1.5px solid var(--pigmento);background:var(--carta);color:var(--pigmento);font:700 15px/1 "Instrument",system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn.pieno{background:var(--pigmento);color:var(--carta)}
+#sale{margin:auto;width:min(520px,calc(100vw - 24px));border:1px solid var(--filo);padding:22px;background:var(--carta)}
+#sale::backdrop{background:rgba(11,11,10,.35)}
+#sale h2{font:700 30px/1 "Shoulders",sans-serif;text-transform:uppercase;margin-bottom:12px}
+#lista-sale{list-style:none;margin-bottom:14px}
+#lista-sale button{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--filo);padding:14px 0;cursor:pointer;font:inherit;display:grid;gap:3px}
+#lista-sale button strong{font:700 22px/1 "Shoulders",sans-serif;text-transform:uppercase}
+#lista-sale button span{color:var(--grafite);font-size:14px}
+#lista-sale button[aria-current] strong::after{content:" ●";color:var(--lacca)}
+/* Incontri: stessi controlli di prima, nella palette della facciata */
+#social-space{border-radius:0;background:var(--carta);color:var(--pigmento);font-family:"Instrument",system-ui,sans-serif}
+#social-space .social-heading h2{font:700 30px/1 "Shoulders",sans-serif;text-transform:uppercase}
+#social-space button,#social-space a{border-radius:0;border-color:var(--pigmento)}
+#social-space .social-tabs button[aria-pressed=true],#social-space .social-primary{background:var(--pigmento);border-color:var(--pigmento)}
+.social-figurina{border:0;display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.social-figurina legend{font-size:14px;color:var(--grafite);margin-bottom:8px;width:100%}
+#social-space .social-figurina button{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:2px solid var(--carta);box-shadow:0 0 0 1px var(--filo)}
+#social-space .social-figurina button[aria-pressed=true]{box-shadow:0 0 0 2px var(--pigmento)}
+@media (min-width:900px){
+  .barra-alta{padding:14px 24px}
+  .barra-alta img{height:40px}
+  .barra-bassa{left:50%;right:auto;transform:translateX(-50%);width:min(760px,100vw - 48px);bottom:18px;border:1px solid var(--filo);background:rgba(255,255,255,.96);padding:10px 12px}
+  .foglio{left:50%;right:auto;bottom:50%;transform:translate(-50%,50%);width:520px;border:1px solid var(--filo)}
+}
+@media (prefers-reduced-motion:reduce){#velo{transition:none}}

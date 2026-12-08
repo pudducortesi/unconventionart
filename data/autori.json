@@ -1,0 +1,41 @@
+{
+  "nota": "Gli autori ospiti compaiono sul sito SOLO con \"autorizzazione\": true. I testi sono dell'autore: dove c'è da_scrivere il sito non pubblica niente.",
+  "autori": [
+    {
+      "id": "unconventionart",
+      "ruolo": "autore",
+      "nome": "Riccardo Puddu Cortesi",
+      "nome_da_confermare": false,
+      "credito_catalogo": "UnconventionArt",
+      "figurina": "#C2321C",
+      "account_incontri": null,
+      "biografia": {
+        "valore": "",
+        "da_scrivere": true
+      },
+      "contatto": null
+    },
+    {
+      "id": "marta",
+      "ruolo": "autrice",
+      "nome": "Marta",
+      "biografia": {
+        "valore": "",
+        "da_scrivere": true
+      },
+      "contatto": null
+    }
+  ],
+  "ospiti": [
+    {
+      "id": "esempio-ospite",
+      "nome": "[ospite di esempio: non pubblicato]",
+      "autorizzazione": false,
+      "biografia": {
+        "valore": "",
+        "da_scrivere": true
+      },
+      "sito": null
+    }
+  ]
+}

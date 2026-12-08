@@ -1,0 +1,552 @@
+{
+ "nota": "Istantanea dei metadati pubblici del catalogo live (Supabase, funzione gallery-public), presa l'8/12/2026. Serve a costruire il sito anche senza rete. La build la aggiorna da sola quando il catalogo live risponde. Nessuna immagine qui dentro.",
+ "presa": "2026-12-08",
+ "opere": [
+  {
+   "id": "4e25f69c-19e3-4041-afd2-a34da91c13d9",
+   "file": "_MG_5157",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "0a286d10-48b1-4c2e-8de9-0cc4489f2054",
+   "file": "_MG_5158",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "d44ad890-dd51-4903-9404-590644916231",
+   "file": "_MG_5159",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "8292f830-2455-4c9e-b101-d4a0f800558d",
+   "file": "_MG_5160",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "6f2eb878-eaac-4d81-804e-dc86be2e5593",
+   "file": "_MG_5161",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "e65736ef-8447-4d95-bd83-2fd1252775b1",
+   "file": "_MG_5162",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "a0a126f8-6576-4ccd-ab54-e1dddc1bfe1c",
+   "file": "_MG_5163",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "04ada2d8-1fa0-40ab-ae0e-1b14b5a7b63a",
+   "file": "_MG_5164",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "6a473aa0-45c8-413e-922c-ec8db5bf7095",
+   "file": "_MG_5168",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "09b5c2c0-85fb-48db-8b7f-319aa5351cc7",
+   "file": "_MG_5175",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "aea6654d-6895-4dd6-bea1-1995f87bda2e",
+   "file": "_MG_5176",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "03bca78a-218f-4653-9f24-14bfac3c3e5a",
+   "file": "_MG_5177",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "9944c16b-3d04-4c2a-a2a7-00a2fce459c0",
+   "file": "_MG_5178",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "ead4687b-e631-4f0b-9814-3b0075c49529",
+   "file": "_MG_5179",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "b43012fb-9855-476c-9f6a-b65e93859c2d",
+   "file": "_MG_5180",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "6f405537-b80b-4cfe-b4d2-9ce7c5dad536",
+   "file": "_MG_5181",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "2b21ada1-3cb8-4f0b-b8c9-c34d69683457",
+   "file": "_MG_5182",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "c6fdefcf-c18b-4b0f-802c-b18298ea2b63",
+   "file": "_MG_5183",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "e1f312ee-1a3d-4d88-a7ec-fc2f4825a24f",
+   "file": "_MG_5184",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "22869e22-ede8-49c7-adda-6fae5551938f",
+   "file": "_MG_5185",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "88fa67a6-7bdf-4d26-950a-e198e1695e08",
+   "file": "_MG_5188",
+   "larghezza": 1100,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "9d65a65e-0c38-41b2-b9b4-d2e8ffdaeabb",
+   "file": "_MG_5189",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "253c984b-223b-43d8-baa2-28c54164b3c5",
+   "file": "_MG_5190",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "67c73371-54e8-479f-a8b6-4aaf79cd6232",
+   "file": "_MG_5191",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "1b70d026-ddd4-4d87-bbe5-a8ce42d7298c",
+   "file": "_MG_5193",
+   "larghezza": 893,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "5f1f3b48-0c19-4a9f-9d85-c838335f59b5",
+   "file": "_MG_5194",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "d2e7bb9d-8290-49df-8738-171ff8fad2f2",
+   "file": "_MG_5195",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "9eb8e85b-682a-4ebd-a2d5-dca6c40f3de4",
+   "file": "_MG_5196",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "57a55e03-1c14-4917-8eec-23e9850130cf",
+   "file": "_MG_5197",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "015ef760-ec17-4eed-8ba7-94a4a519d17e",
+   "file": "_MG_5198",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "b9229b45-90de-4556-87a7-6c971e1a04eb",
+   "file": "_MG_5199",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "aa223ea1-7bc5-4c1e-a700-bfbb36425448",
+   "file": "_MG_5202",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "283b1dc4-23dc-44be-826f-21b5afcba492",
+   "file": "_MG_5203",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "8376b242-23e3-443c-871a-d3779038fa9f",
+   "file": "_MG_5204",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "412a5896-1f5b-477c-94f0-c2ac5f4ada33",
+   "file": "_MG_5205",
+   "larghezza": 1024,
+   "altezza": 1536,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "759b2309-ddf6-45f3-9e41-7392eebc58a0",
+   "file": "_MG_5206",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "2e2b3f1c-cf90-43b3-bf0a-7928382d0c9d",
+   "file": "_MG_5207",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "975f9dc2-8b3a-4bf2-83df-db63728c8701",
+   "file": "_MG_5208",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "71447a5b-fc1a-49b1-afe7-1773ba36872d",
+   "file": "_MG_5209",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "3e615997-9dc2-4954-b987-62ae982ce598",
+   "file": "_MG_5210",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "526d5d5e-7753-4f8d-8e97-da2cd945cfc5",
+   "file": "_MG_5211",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "579070eb-87fa-4086-83a9-224c084326e5",
+   "file": "_MG_5212",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "60778bf0-3be8-40dc-bbe7-1e274e3e6d11",
+   "file": "_MG_5213",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "48c817d6-eb76-4082-b63f-78af8ae1e5fc",
+   "file": "_MG_5214",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "e72ed9f5-56b0-4972-b81a-4c5f6f5a01ad",
+   "file": "_MG_5215",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "9faeb1c2-7405-4cbd-935d-c364a564547e",
+   "file": "_MG_5216",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "e054732b-9247-424d-a2b8-353765cc94b2",
+   "file": "_MG_5217",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "0d3d4866-be87-4fdd-b337-dedc6f4854de",
+   "file": "_MG_5218",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "95add20d-8f14-46bb-aeec-c8ce6e4471b5",
+   "file": "_MG_5219",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "939f91a3-f6c3-4348-a609-a68359665972",
+   "file": "_MG_5220",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "e9d92a10-3cd9-4618-83f6-162f3cffcda5",
+   "file": "_MG_5221",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "2814ad6c-33a6-410a-95ac-887156654284",
+   "file": "_MG_5222",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "bc26225b-e7a2-486c-934e-5df3ed6befc1",
+   "file": "_MG_5223",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "a992ab51-4f04-4a40-9567-26770f97a61d",
+   "file": "_MG_5224",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "16d1bf46-a3d2-4e81-89a2-e20cb0dd16df",
+   "file": "_MG_5225",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "462f7684-fed8-4a23-9b08-e975fe2a67eb",
+   "file": "_MG_5226",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "37a3d286-83c7-47f2-8169-bde6057e9e10",
+   "file": "_MG_5231",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "a1538980-a081-4eb7-bd0d-df5f8888b018",
+   "file": "_MG_5232",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "83bd7c86-5d92-4cc5-ad43-0e2b713d5123",
+   "file": "_MG_5233",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "132d7fae-0a83-468e-a9f0-c2879d655070",
+   "file": "_MG_5235",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "143a7703-32a4-435c-b3ab-ada20c054feb",
+   "file": "_MG_5236",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "660260cb-751b-4e54-b33d-c9ed3275747a",
+   "file": "_MG_5237",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "f8ae1869-09a2-49a4-bb05-654ff99b9b6e",
+   "file": "_MG_5238",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "45fcc8f5-1023-4672-bb8a-1c765cff90cd",
+   "file": "_MG_5239",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "5f4392fd-0b66-4225-8f49-1fa797cf7d3e",
+   "file": "_MG_5240",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "f882aff3-a71c-489c-b213-36f6fc848fb7",
+   "file": "_MG_5241",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "e7cbc5b8-d281-4d91-aa55-49c17eb3d50a",
+   "file": "_MG_5242",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "adfef3fa-5021-45e2-88ea-8c0ec30fbb55",
+   "file": "_MG_5243",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "1dead580-6586-4673-8781-78400a4ef2b5",
+   "file": "_MG_5244",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "96920554-cd35-43ca-89aa-8388bed917e6",
+   "file": "_MG_5245",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "c617b595-7cfd-4f64-ac9e-64a6d15067da",
+   "file": "_MG_5246",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "2db2d9c4-cdb3-43ce-806f-98df1cc37c11",
+   "file": "_MG_5247",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "f846213e-3f50-45d2-a17d-143595e5b6aa",
+   "file": "_MG_5248",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "1a69a845-6347-4e6e-8c7d-8752512ef32e",
+   "file": "_MG_5249",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "eca092b3-8e83-4ebd-83bf-6e13a96dc51b",
+   "file": "_MG_5250",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "94f3fad4-b0be-46a6-8794-3db5d7ae2fb0",
+   "file": "_MG_5251",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "1ed321ff-79ee-4767-8832-a8cbb7a0b74c",
+   "file": "_MG_5252",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  },
+  {
+   "id": "5473c950-1368-43ce-8ee4-b4cab810c6fd",
+   "file": "_MG_5253",
+   "larghezza": 1536,
+   "altezza": 1024,
+   "credito": "UnconventionArt"
+  }
+ ]
+}

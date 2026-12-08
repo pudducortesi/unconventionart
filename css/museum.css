@@ -1076,7 +1076,9 @@ dialog dd {
   .artwork-actions { flex-direction:row; justify-content:flex-start; gap:4px 16px; }
 }
 
-.museum-footer { display:flex; gap:22px; }
+/* Solo dove c'è spazio: al telefono il piè di pagina resta nascosto (prima questa regola, venendo dopo
+   il blocco per schermi piccoli, lo riaccendeva sopra «Mappa / Percorsi / Fermati»). */
+@media not (pointer: coarse) { .museum-footer { display:flex; gap:22px; } }
 #collector-studio { width:min(1120px,calc(100vw - 32px)); max-width:1120px; padding:48px; background:#f4f0e8; color:#262b28; }
 #collector-studio [hidden] { display:none !important; }
 .studio-heading h2 { font-size:clamp(30px,4vw,56px); line-height:1.08; letter-spacing:-2px; max-width:720px; margin:18px 0; }

@@ -31,7 +31,7 @@ test('ceiling crops exclude added mattes while preserving physical image scale',
 
 test('end-wall composition is published and not repeated elsewhere', async () => {
   assert(![...CORRIDOR_VAULTS,...CORRIDOR_MASTERS].some(w=>w.id===CORRIDOR_END_MURAL.id));
-  const data=await readFile('dist'+CORRIDOR_END_MURAL.path);
+  const data=await readFile('.'+CORRIDOR_END_MURAL.path) /* palazzo fuori dalla build dal dicembre 2026 */;
   const metadata=await sharp(data).metadata();
   assert.equal(metadata.width,CORRIDOR_END_MURAL.width);
   assert.equal(metadata.height,CORRIDOR_END_MURAL.height);

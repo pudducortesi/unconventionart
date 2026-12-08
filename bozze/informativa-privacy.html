@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Informativa sulla privacy (bozza) - UnconventionArt Incontri</title>
+<style>
+  body{font:17px/1.6 Georgia,serif;max-width:46rem;margin:0 auto;padding:1.5rem;color:#222;background:#fbfaf7}
+  .bozza{border:4px solid #b00020;background:#fff1f2;padding:1rem 1.2rem;margin:0 0 2rem}
+  .bozza strong{display:block;font:700 1.4rem/1.3 system-ui,sans-serif;color:#b00020;letter-spacing:.03em}
+  h1{font-size:1.9rem;line-height:1.2}
+  h2{font-size:1.25rem;margin-top:2.2rem}
+  table{border-collapse:collapse;width:100%;font-size:.95rem}
+  th,td{border:1px solid #ccc;padding:.4rem .55rem;text-align:left;vertical-align:top}
+  th{background:#eee}
+  .da{background:#fff3b0;padding:0 .2em}
+</style>
+</head>
+<body>
+<div class="bozza" role="note">
+  <strong>BOZZA - da far validare</strong>
+  <p>Questa pagina non è collegata al sito pubblicato. Il testo definitivo spetta al titolare del trattamento o a un legale: tutto quanto è segnato <span class="da">[da completare]</span> o <span class="da">[da verificare]</span> va deciso da loro. Non pubblicare prima della validazione.</p>
+</div>
+
+<main>
+<h1>Informativa sulla privacy - Incontri di UnconventionArt</h1>
+<p>Questa informativa riguarda solo la parte sociale del sito, chiamata «Incontri». Guardare il museo senza creare un account non richiede di darci dati personali.</p>
+
+<h2>1. Chi è il titolare</h2>
+<p>Titolare del trattamento: <span class="da">[da completare: nome, indirizzo, email di contatto]</span>.</p>
+
+<h2>2. Quali dati raccogliamo</h2>
+<table>
+<tr><th>Dato</th><th>Quando</th><th>Dove sta</th></tr>
+<tr><td>Email e password (la password è conservata solo in forma cifrata dal servizio di accesso)</td><td>Quando crei l'account</td><td>Servizio di accesso Supabase</td></tr>
+<tr><td>Nome visibile (2-32 caratteri)</td><td>Quando salvi il profilo</td><td>Database, visibile agli altri partecipanti dei tuoi incontri</td></tr>
+<tr><td>Avatar (figurina) e il suo colore, taglio di capelli, corporatura, occhiali</td><td>Quando salvi il profilo</td><td>Database, visibile agli altri partecipanti</td></tr>
+<tr><td>Incontri che crei (nome, codice di invito, scadenza a 24 ore) e a cui partecipi</td><td>Quando crei o entri in un incontro</td><td>Database</td></tr>
+<tr><td>Posizione nella sala (coordinate e direzione), ultimo istante di presenza</td><td>Durante un incontro, ogni secondo circa. Si conserva solo l'ultimo valore, senza cronologia.</td><td>Database<sup>*</sup></td></tr>
+<tr><td>Messaggi della chat (fino a 500 caratteri)</td><td>Quando scrivi</td><td>Database</td></tr>
+<tr><td>Blocchi che imposti verso altre persone</td><td>Quando blocchi qualcuno</td><td>Database</td></tr>
+<tr><td>Segnalazioni (chi segnala, chi è segnalato, sala, motivo scritto)</td><td>Quando segnali qualcuno</td><td>Database; le vede chi modera</td></tr>
+<tr><td>Contatore tecnico delle azioni (per limitare gli abusi)</td><td>A ogni azione</td><td>Database</td></tr>
+<tr><td>Voce, solo se attiva e solo se la accendi tu</td><td>Durante la conversazione</td><td>Servizio LiveKit; la voce non viene registrata <span class="da">[da verificare: registrazione (egress) spenta]</span></td></tr>
+</table>
+<p><sup>*</sup> Oggi la posizione è scritta nel database; si prevede di tenerla solo nella memoria del server di sala <span class="da">[da verificare con chi sviluppa]</span>.</p>
+<p>Non usiamo statistiche, pubblicità o profilazione. Non raccogliamo la tua posizione geografica.</p>
+
+<h2>3. Perché usiamo questi dati</h2>
+<ul>
+<li>Farti accedere e riconoscere il tuo account.</li>
+<li>Mostrare la tua figurina e farti incontrare altre persone nella sala.</li>
+<li>Far funzionare la chat e, se attiva, la voce.</li>
+<li>Proteggere le persone: blocchi, segnalazioni, sospensione di chi viola le regole, limiti contro gli abusi.</li>
+</ul>
+<p><strong>Base giuridica:</strong> <span class="da">[da verificare con un legale]</span>. Ipotesi di lavoro: esecuzione del servizio che chiedi creando l'account (art. 6.1.b GDPR) e interesse legittimo alla sicurezza e alla moderazione (art. 6.1.f). Per la voce, il tuo consenso quando la accendi.</p>
+
+<h2>4. Chi tratta i dati per noi</h2>
+<table>
+<tr><th>Fornitore</th><th>A cosa serve</th></tr>
+<tr><td>Supabase, area dell'Unione europea (Francoforte)</td><td>Accesso, database di profili, incontri, messaggi</td></tr>
+<tr><td>Vercel</td><td>Pubblicazione del sito</td></tr>
+<tr><td>Hetzner</td><td>Server di sala (Colyseus), solo se attivato</td></tr>
+<tr><td>LiveKit</td><td>Voce, solo se attiva</td></tr>
+</table>
+<p>Eventuali trasferimenti fuori dall'Unione europea e accordi con i fornitori: <span class="da">[da verificare con un legale]</span>.</p>
+
+<h2>5. Per quanto tempo li conserviamo (proposta)</h2>
+<table>
+<tr><th>Dato</th><th>Tempo proposto</th></tr>
+<tr><td>Messaggi della chat</td><td>24-48 ore (si vedono 24 ore; cancellazione ogni notte entro 48 ore)</td></tr>
+<tr><td>Inviti e incontri scaduti</td><td>Cancellati ogni notte, dopo la scadenza</td></tr>
+<tr><td>Segnalazioni chiuse</td><td>90 giorni</td></tr>
+<tr><td>Posizione nella sala</td><td>Solo l'ultimo valore, finché sei nell'incontro</td></tr>
+<tr><td>Account, profilo, avatar, blocchi</td><td>Finché non cancelli l'account</td></tr>
+</table>
+<p>Questi tempi sono una proposta <span class="da">[da verificare con un legale]</span>.</p>
+
+<h2>6. Memorie tecniche del browser (niente banner cookie)</h2>
+<p>Il sito non usa cookie di statistica né di pubblicità. Salva nel tuo dispositivo solo queste cose tecniche, necessarie al funzionamento:</p>
+<ul>
+<li><code>localStorage</code> <code>ua-avatar-draft</code>: la bozza della tua figurina e dei suoi colori.</li>
+<li><code>localStorage</code>: la selezione scelta nel sito e le preferenze di movimento e prestazioni (<code>ua-motion</code>, <code>ua-performance</code>) <span class="da">[da verificare: elenco finale]</span>.</li>
+<li><code>sessionStorage</code>: l'accesso (si cancella alla chiusura della scheda), l'invito in attesa, il riferimento per riprendere l'ultimo incontro, e <code>ua-maggiorenne</code>, la conferma di avere 18 anni.</li>
+<li>Cookie tecnico <code>__cf_bm</code>, messo da Cloudflare tramite Supabase per distinguere le persone dai programmi automatici. Dura circa 30 minuti.</li>
+</ul>
+<p>Poiché sono solo memorie tecniche, per il sito non è previsto un banner cookie <span class="da">[da verificare con un legale]</span>.</p>
+
+<h2>7. Età</h2>
+<p>Gli Incontri sono riservati a persone maggiorenni. Si accede dopo una semplice dichiarazione di avere almeno 18 anni; non verifichiamo i documenti. <span class="da">[da verificare con un legale: basta l'autodichiarazione?]</span></p>
+
+<h2>8. I tuoi diritti</h2>
+<p>Puoi chiedere l'accesso ai tuoi dati, la correzione, la cancellazione, la limitazione, la portabilità e opporti al trattamento (artt. 15-22 GDPR). Puoi anche proporre reclamo al Garante per la protezione dei dati personali (garanteprivacy.it). Scrivi a <span class="da">[da completare: indirizzo email del titolare]</span>.</p>
+
+<h2>9. Come cancellare il tuo account</h2>
+<p>Dal tuo profilo negli Incontri sceglierai «Elimina il mio account» <span class="da">[da completare: funzione non ancora pubblicata]</span>. Cancella subito email, password, profilo, avatar, messaggi, blocchi e gli incontri che hai creato. Le segnalazioni che ti riguardano si cancellano con l'account. Finché il pulsante non c'è, scrivi al titolare e cancelleremo l'account a mano.</p>
+
+<h2>10. Modifiche</h2>
+<p>Ultimo aggiornamento: <span class="da">[da completare]</span>.</p>
+</main>
+</body>
+</html>

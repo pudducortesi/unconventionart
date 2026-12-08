@@ -13,7 +13,7 @@ test('historical corridor has 51 distinct, locally published, proportionate muse
     assert.equal(work.license,'CC0');
     assert.match(work.source,/^https:\/\/www\.nga\.gov\/artworks\/\d+$/);
     assert(work.artist && work.title && work.date);
-    const path='dist'+work.path;
+    const path='.'+work.path; // dicembre 2026: il palazzo non entra più nella build, si verificano i file del repository
     const data=await readFile(path); bytes+=data.length;
     hashes.add(createHash('sha256').update(data).digest('hex'));
     const size=await sharp(data).metadata();
@@ -22,8 +22,8 @@ test('historical corridor has 51 distinct, locally published, proportionate muse
   }
   assert.equal(hashes.size,51,'No repeated downloaded image');
   assert(bytes<6*1024*1024,'The complete painting set stays below 6 MiB');
-  assert((await stat('dist/images/palazzo/colonna-ceiling.webp')).size<700*1024);
-  const credits=await readFile('dist/corridor-credits.html','utf8');
+  assert((await stat('images/palazzo/colonna-ceiling.webp')).size<700*1024);
+  const credits=await readFile('corridor-credits.html','utf8');
   assert.match(credits,/Orlando Paride/); assert.match(credits,/creativecommons.org\/licenses\/by-sa\/4.0/);
 });
 
@@ -36,7 +36,7 @@ test('all eight additional vault compositions are local, unique and distinct fro
     assert(!ids.has(work.id));ids.add(work.id);
     assert.equal(work.medium,'oil on canvas');
     assert.equal(work.license,'CC0');
-    const data=await readFile('dist'+work.path);bytes+=data.length;
+    const data=await readFile('.'+work.path);bytes+=data.length;
     hashes.add(createHash('sha256').update(data).digest('hex'));
     const size=await sharp(data).metadata();
     assert.equal(size.width,1536);assert.equal(size.height,1536);

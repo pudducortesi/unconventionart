@@ -1,5 +1,9 @@
 const idPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const headers = {'Access-Control-Allow-Origin':'*','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
+// Le immagini pubblicate si possono tenere in cache per 5 minuti: il ritiro di un'opera resta rapido,
+// ma il browser smette di riscaricare tutto a ogni visita (prima: no-store, 58 MB al telefono).
+const IMAGE_CACHE = 'public, max-age=300';
+const SIZES = new Set(['320','768']);
 const json = (value, status=200) => new Response(JSON.stringify(value), {status,headers:{...headers,'Content-Type':'application/json'}});
 export function createPublicGallery({url,serviceKey,publicKey,fetchImpl=fetch}) {
   const apiHeaders = {apikey:serviceKey,Authorization:`Bearer ${serviceKey}`};
@@ -18,8 +22,8 @@ export function createPublicGallery({url,serviceKey,publicKey,fetchImpl=fetch}) 
         const rows = await response.json();
         if (!Array.isArray(rows) || rows.length > 200) throw Error();
         const base = `${url}/functions/v1/gallery-public/image/`;
-        const image = id => base + id + (publicKey ? `?apikey=${encodeURIComponent(publicKey)}` : '');
-        const works = rows.map(row=>({id:row.id,title:row.title,description:row.description,credit:row.credit,collection:'atelier',medium:'Fotografia digitale',hallIndex:row.hall_index,wallSlot:row.wall_slot,roomSlug:row.room_slug || null,image:image(row.id),preview:image(row.id),mobilePreview:image(row.id),thumbnail:image(row.id)}));
+        const image = (id,w) => base + id + (publicKey ? `?apikey=${encodeURIComponent(publicKey)}` : '') + (w ? `${publicKey?'&':'?'}w=${w}` : '');
+        const works = rows.map(row=>({id:row.id,title:row.title,description:row.description,credit:row.credit,collection:'atelier',medium:'Fotografia digitale',hallIndex:row.hall_index,wallSlot:row.wall_slot,roomSlug:row.room_slug || null,image:image(row.id),preview:image(row.id),mobilePreview:image(row.id,768),thumbnail:image(row.id,320)}));
         const videoResponse=await fetchImpl(`${url}/rest/v1/gallery_videos?published=eq.true&select=id,title,hall_index,updated_at&order=created_at.asc&limit=201`,{headers:apiHeaders,signal:AbortSignal.timeout(10000)});
         if(!videoResponse.ok)throw Error();
         const videoRows=await videoResponse.json();if(!Array.isArray(videoRows)||videoRows.length>200)throw Error();
@@ -47,11 +51,22 @@ export function createPublicGallery({url,serviceKey,publicKey,fetchImpl=fetch}) 
       if (rows.length !== 1 || rows[0].id !== id) return json({error:'Not found'},404);
       const row=rows[0], expected=row.owner_user_id && idPattern.test(row.owner_user_id) ? `${row.owner_user_id}/${id}/preview.jpg` : `${id}/preview.jpg`;
       if(row.preview_path !== expected) return json({error:'Not found'},404);
-      const photo = await fetchImpl(`${url}/storage/v1/object/authenticated/gallery-previews/${expected}`,{headers:apiHeaders,signal:AbortSignal.timeout(15000)});
+      // Versioni ridotte (preview-768.jpg, preview-320.jpg accanto a preview.jpg), se l'atelier le ha create;
+      // altrimenti si serve la preview normale. Mai l'originale.
+      const size = new URL(request.url).searchParams.get('w');
+      let photo = null;
+      if (SIZES.has(size)) {
+        photo = await fetchImpl(`${url}/storage/v1/object/authenticated/gallery-previews/${expected.replace(/preview\.jpg$/,`preview-${size}.jpg`)}`,{headers:apiHeaders,signal:AbortSignal.timeout(15000)});
+        if (!photo.ok) photo = null;
+      }
+      photo ||= await fetchImpl(`${url}/storage/v1/object/authenticated/gallery-previews/${expected}`,{headers:apiHeaders,signal:AbortSignal.timeout(15000)});
       if (!photo.ok) throw Error();
       const bytes = await photo.arrayBuffer();
       if (bytes.byteLength > 4194304 || new Uint8Array(bytes)[0] !== 255 || new Uint8Array(bytes)[1] !== 216) throw Error();
-      return new Response(bytes,{headers:{...headers,'Content-Type':'image/jpeg','Content-Disposition':'inline'}});
+      const etag = `"${id}-${size||'p'}-${bytes.byteLength}"`;
+      const cached = {...headers,'Cache-Control':IMAGE_CACHE,ETag:etag};
+      if (request.headers.get('if-none-match') === etag) return new Response(null,{status:304,headers:cached});
+      return new Response(bytes,{headers:{...cached,'Content-Type':'image/jpeg','Content-Disposition':'inline'}});
     } catch { return json({error:'Archive temporarily unavailable'},503); }
   };
 }

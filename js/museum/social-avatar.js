@@ -1,6 +1,7 @@
 import * as T from '../../vendor/three.module.js';
 import {normalizeAvatar} from './social-model.js';
 import {attachGlasses} from './avatar-glasses.js';
+import {creaFigurina,coloreFigurina} from '../sala/figurine.js';
 
 // Locally generated, articulated fallback. No remote model/texture requests.
 function createFallback(value,name='') {
@@ -108,13 +109,15 @@ function createFallback(value,name='') {
   root.userData.dispose=()=>{if(disposed)return;disposed=true;disposeGlasses();for(const g of geometries)g.dispose();for(const m of Object.values(mats))m.dispose();root.traverse(o=>{if(o.isSprite){o.material.map?.dispose();o.material.dispose();}});};
   return root;
 }
-export function createAvatarLayer(scene,wake,now=()=>performance.now()){
+// Nelle sale «Plastico» le persone sono figurine di gesso: un colore personale, il rosso solo per l'autore.
+export function createAvatarLayer(scene,wake,now=()=>performance.now(),{figurine=false,autori=[]}={}){
   const peers=new Map();
+  const build=p=>figurine?creaFigurina({colore:coloreFigurina(p.avatar),nome:p.name,autore:autori.includes(p.id)}):createAvatar(p.avatar,p.name,wake);
   return {
     sync(participants,self){
       const ids=new Set();
       for(const p of participants){if(p.id===self)continue;ids.add(p.id);let peer=peers.get(p.id);const signature=JSON.stringify([p.name,p.avatar]);
-        if(peer?.signature!==signature){if(peer){scene.remove(peer.mesh);peer.mesh.userData.dispose();}const mesh=createAvatar(p.avatar,p.name,wake);mesh.position.set(p.x,p.y,p.z);mesh.rotation.y=p.yaw;scene.add(mesh);peer={mesh,signature};peers.set(p.id,peer);}
+        if(peer?.signature!==signature){if(peer){scene.remove(peer.mesh);peer.mesh.userData.dispose();}const mesh=build(p);mesh.position.set(p.x,p.y,p.z);mesh.rotation.y=p.yaw;scene.add(mesh);peer={mesh,signature};peers.set(p.id,peer);}
         peer.target=new T.Vector3(p.x,p.y,p.z);peer.yaw=p.yaw;
         if(p.wave===true&&!peer.wave)peer.waveUntil=now()+3000;
         peer.wave=p.wave===true;
