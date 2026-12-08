@@ -1,0 +1,38 @@
+{
+  "nota": "PROPOSTA da confermare dal titolare (vedi SELEZIONE-PROPOSTA.md). Il codice legge questo file: cambiare l'ordine o le opere qui cambia sito e sale, senza toccare Supabase. Le opere del catalogo live che non sono in nessun capitolo vanno nei Provini.",
+  "stato": "proposta",
+  "copertina": "412a5896-1f5b-477c-94f0-c2ac5f4ada33",
+  "capitoli": [
+    {
+      "id": "capitolo-1",
+      "numero": "I",
+      "autore": "unconventionart",
+      "serie": { "titolo": "[da scrivere]", "anno": "[da scrivere]", "da_scrivere": true },
+      "testo": { "valore": "", "da_scrivere": true },
+      "opere": [
+        { "id": "412a5896-1f5b-477c-94f0-c2ac5f4ada33", "file": "_MG_5205" },
+        { "id": "6a473aa0-45c8-413e-922c-ec8db5bf7095", "file": "_MG_5168" },
+        { "id": "b9229b45-90de-4556-87a7-6c971e1a04eb", "file": "_MG_5199" },
+        { "id": "e65736ef-8447-4d95-bd83-2fd1252775b1", "file": "_MG_5162" },
+        { "id": "60778bf0-3be8-40dc-bbe7-1e274e3e6d11", "file": "_MG_5213" },
+        { "id": "9faeb1c2-7405-4cbd-935d-c364a564547e", "file": "_MG_5216" },
+        { "id": "adfef3fa-5021-45e2-88ea-8c0ec30fbb55", "file": "_MG_5243" },
+        { "id": "c617b595-7cfd-4f64-ac9e-64a6d15067da", "file": "_MG_5246" },
+        { "id": "f882aff3-a71c-489c-b213-36f6fc848fb7", "file": "_MG_5241" },
+        { "id": "462f7684-fed8-4a23-9b08-e975fe2a67eb", "file": "_MG_5226" },
+        { "id": "a992ab51-4f04-4a40-9567-26770f97a61d", "file": "_MG_5224" },
+        { "id": "5473c950-1368-43ce-8ee4-b4cab810c6fd", "file": "_MG_5253" }
+      ]
+    }
+  ],
+  "opere": {
+    "_comune": {
+      "titolo": "Senza titolo",
+      "da_rinominare": true,
+      "tecnica": "Fotografia digitale, body painting",
+      "anno": null,
+      "edizione": null,
+      "alt": "Ritratto in bianco e nero di una donna con il corpo dipinto di nero, su fondo bianco."
+    }
+  }
+}

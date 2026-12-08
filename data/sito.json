@@ -1,0 +1,7 @@
+{
+  "nota": "Impostazioni della facciata. richieste.email riceve i «Richiedi informazioni» (mailto). DA VERIFICARE: il dominio unconventionart.com oggi non ha record MX (UX-TECNICO I8), quindi l'indirizzo qui sotto non riceve posta finché non si configura.",
+  "url": "https://unconventionart.vercel.app",
+  "nome": "UnconventionArt",
+  "richieste": { "email": "studio@unconventionart.com", "url": null, "da_verificare": true },
+  "instagram": null
+}

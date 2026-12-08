@@ -589,9 +589,10 @@ function buildCollection() {
       button = document.createElement("button");
     button.className = "collection-work";
     const image = new Image();
-    image.src = work.thumbnail || work.image;
+    // Le miniature passano dalla stessa cache delle texture: una foto si scarica una volta sola.
     image.alt = work.alt || work.title;
     image.loading = "lazy";
+    displayImageURL(work.thumbnail || work.image).then(url => { image.src = url; }, () => { image.src = work.thumbnail || work.image; });
     image.decoding = "async";
     const text = document.createElement("span");
     text.textContent = work.title;
@@ -1042,8 +1043,10 @@ try {
   }
   stream = createArtStream({
     slots,
-    retainAll: true,
-    concurrency: 6,
+    // Prima: retainAll + 6 in parallelo = tutte le 78 foto scaricate subito (58 MB al telefono).
+    // Ora: solo le più vicine, come promesso nel README (24 al tocco, 48 al computer), due alla volta.
+    limit: mobile ? 24 : 48,
+    concurrency: 2,
     load: (slot) => createArtwork(slot, renderer, { mobile, maxTextureEdge: mobile ? 768 : 1024, resolveSource: displayImageURL }),
     mount: mountArtwork,
     unmount: unmountArtwork,

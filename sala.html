@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sale · UnconventionArt</title>
+<meta name="description" content="Le sale di UnconventionArt: stampe grandi in stanze bianche, da visitare anche insieme.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="UnconventionArt">
+<meta property="og:title" content="Sale · UnconventionArt">
+<meta property="og:description" content="Le sale di UnconventionArt.">
+<meta property="og:url" content="https://unconventionart.vercel.app/sala.html">
+<meta property="og:image" content="https://unconventionart.vercel.app/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="images/site/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="css/sala.css">
+<script type="module" src="js/sala/sala.js"></script>
+</head>
+<body>
+<a class="salta" href="#comandi">Vai ai comandi</a>
+<header class="barra-alta">
+  <a class="marchio" href="index.html"><img src="facciata/logo.webp" width="96" height="35" alt="We are UnconventionArt, pagina iniziale"></a>
+  <nav aria-label="Sale">
+    <button type="button" id="apri-sale">Sale</button>
+    <button type="button" id="social-open">Incontri</button>
+    <a href="opere.html">Opere</a>
+  </nav>
+</header>
+<main>
+  <h1 class="nascosto">Le sale di UnconventionArt</h1>
+  <canvas id="scena" tabindex="0" aria-label="Sala 3D. Tocca una stampa per metterti davanti all'opera; trascina per guardarti intorno; tasti freccia per muoverti. Le stesse opere sono nella pagina Opere."></canvas>
+  <div id="velo" aria-hidden="true"></div>
+
+  <section id="soglia" class="foglio" hidden aria-labelledby="soglia-titolo">
+    <h2 id="soglia-titolo">Prima di entrare</h2>
+    <p>Le sale contengono fotografie di nudo artistico. Si entra solo da maggiorenni.</p>
+    <form id="conferma-eta">
+      <label class="spunta"><input type="checkbox" id="eta" required> Ho almeno 18 anni</label>
+      <button type="submit" class="btn pieno">Entra</button>
+    </form>
+    <p class="piccolo">Il 3D si scarica solo adesso. Preferisci senza? <a href="opere.html">Guarda le opere</a>.</p>
+  </section>
+
+  <p id="caricamento" class="foglio" hidden role="status">Sto aprendo le sale…</p>
+  <section id="senza3d" class="foglio" hidden>
+    <h2>Sale non disponibili</h2>
+    <p>Questo dispositivo non mostra il 3D. Le opere sono tutte nella galleria.</p>
+    <a class="btn pieno" href="opere.html">Guarda le opere</a>
+  </section>
+
+  <div id="comandi" class="barra-bassa" hidden>
+    <button type="button" id="prec" aria-label="Opera precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <p id="didascalia"></p>
+    <a id="scheda" class="btn" href="opere.html" hidden>Scheda</a>
+    <button type="button" id="torna" hidden>Sala</button>
+    <button type="button" id="succ" aria-label="Opera successiva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <p id="annuncio" class="nascosto" aria-live="polite"></p>
+</main>
+<dialog id="sale" aria-labelledby="sale-titolo">
+  <h2 id="sale-titolo">Le sale</h2>
+  <ul id="lista-sale"></ul>
+  <form method="dialog"><button class="btn">Chiudi</button></form>
+</dialog>
+<dialog id="social-space" class="social-dialog" aria-label="Incontri"></dialog>
+</body>
+</html>

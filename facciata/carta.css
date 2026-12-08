@@ -1,0 +1,105 @@
+/* «Carta bianca»: il bianco della pagina è il bianco del fondo delle foto (255,255,255). */
+@font-face{font-family:"Shoulders";src:url(fonts/BigShoulders-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Instrument";src:url(fonts/InstrumentSans-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument";src:url(fonts/InstrumentSans-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Instrument";src:url(fonts/InstrumentSans-Italic.woff2) format("woff2");font-style:italic;font-display:swap}
+:root{--carta:#fff;--gesso:#f2f1ee;--filo:#e4e2dd;--grafite:#6b6964;--pigmento:#0b0b0a;--bollino:#c8102e;--m:20px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--carta);color:var(--pigmento);font:400 16px/1.45 "Instrument",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:focus-visible,.btn:focus-visible{outline:2px solid var(--pigmento);outline-offset:3px}
+img{display:block;max-width:100%;height:auto}
+.nascosto{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.salta{position:absolute;left:-999px;top:8px;background:var(--pigmento);color:var(--carta);padding:8px 12px;z-index:20}
+.salta:focus{left:8px}
+.autore{font-family:"Shoulders",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.convenzione{font-style:italic}
+.testata{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px var(--m);background:rgba(255,255,255,.94)}
+.testata img{height:36px;width:auto}
+.testata nav{display:flex;gap:14px;font-size:14px;overflow-x:auto;scrollbar-width:none}
+.testata nav a{padding:6px 0;white-space:nowrap}
+.testata nav a[aria-current]{border-bottom:1.5px solid var(--pigmento)}
+/* ingresso */
+.ingresso{display:flex;flex-direction:column;min-height:calc(100svh - 56px)}
+.ingresso figure{display:flex;justify-content:center}
+.ingresso figure img{width:100%;max-height:calc(100svh - 250px);object-fit:contain}
+.ingresso .lato{padding:0 var(--m)}
+.cartiglio{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:12px}
+.cartiglio .grande{font-size:24px;line-height:1}
+.cartiglio .titolo{color:var(--grafite);font-size:14px}
+.scelte{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 0 12px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 14px;border:1.5px solid var(--pigmento);font-weight:700;font-size:15px;text-align:center}
+.btn.pieno{background:var(--pigmento);color:var(--carta)}
+.chi{font-size:13px;color:var(--grafite);padding-bottom:18px}
+.chi a{text-decoration:underline;text-underline-offset:3px}
+/* titoli di pagina e soglie */
+.pagina-titolo{padding:18px var(--m) 0;font:700 44px/1 "Shoulders",sans-serif;text-transform:uppercase}
+.intro{padding:10px var(--m) 18px;color:var(--grafite)}
+.filtri{display:flex;gap:8px;overflow-x:auto;padding:16px var(--m) 4px;scrollbar-width:none}
+.filtri a{white-space:nowrap;padding:8px 14px;border:1px solid var(--filo);font-size:14px}
+.filtri a[aria-current]{background:var(--pigmento);color:var(--carta);border-color:var(--pigmento)}
+.soglia{background:var(--pigmento);color:var(--carta);padding:40px var(--m) 26px;margin:30px 0 22px}
+.soglia .autore{font-size:clamp(30px,9.5vw,60px);line-height:.9;display:block}
+.soglia small{display:block;margin-top:12px;font-size:14px;color:#c9c7c2}
+.autore-testa{margin-top:0}
+.testo{padding:0 var(--m) 22px;max-width:40em}
+.cap-titolo{font:400 13px/1.3 "Instrument";letter-spacing:.12em;text-transform:uppercase;color:var(--grafite);padding:20px var(--m) 14px}
+/* galleria: una colonna al telefono, righe appese alla stessa linea al computer */
+.parete{display:flex;flex-direction:column;gap:34px}
+.opera img{width:100%}
+.riga{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:10px var(--m) 0}
+.riga .autore{font-size:15px}
+.riga .titolo{font-size:14px;color:var(--grafite);text-align:right}
+.avanti,.rimando{padding:26px var(--m) 8px;font-size:15px}
+.avanti a,.rimando a{border-bottom:1.5px solid var(--pigmento);padding-bottom:2px}
+/* provini: foglio di contatti */
+.provini{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 var(--m) 20px}
+.provini img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--carta);outline:1px solid var(--filo)}
+.elenco-autori{list-style:none;padding:12px var(--m)}
+.elenco-autori li{border-top:1px solid var(--filo)}
+.elenco-autori a{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0;gap:10px}
+.elenco-autori .autore{font-size:30px}
+.elenco-autori small{color:var(--grafite);font-size:13px;text-align:right}
+/* opera: cartellino */
+.opera-pag .stampa{display:flex;justify-content:center;padding:6px var(--m) 0}
+.opera-pag .stampa img{outline:1px solid var(--filo);max-height:72svh;width:auto}
+.cartellino{padding:20px var(--m) 6px}
+.cartellino .autore{font-size:30px;line-height:1}
+.cartellino h1{font:400 19px/1.3 "Instrument";margin:6px 0 14px}
+.cartellino dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:15px;border-top:1px solid var(--filo);padding-top:14px}
+.cartellino dt{color:var(--grafite)}
+.cartellino dd a{text-decoration:underline;text-underline-offset:3px}
+.azioni{display:grid;gap:10px;padding:16px var(--m) 8px}
+.passi{display:flex;justify-content:space-between;padding:10px var(--m) 24px;font-size:15px}
+.passi a{padding:8px 0}
+.listino{width:calc(100% - 2*var(--m));margin:10px var(--m);border-collapse:collapse;font-size:14px}
+.listino th,.listino td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--filo)}
+.piede{padding:34px var(--m) 30px;font-size:13px;color:var(--grafite);border-top:1px solid var(--filo);margin-top:30px;display:flex;justify-content:space-between;gap:12px}
+@media (min-width:900px){
+  :root{--m:48px}
+  .testata{padding:14px var(--m)}
+  .testata img{height:44px}
+  .testata nav{gap:22px;font-size:15px}
+  .ingresso{flex-direction:row;align-items:stretch;min-height:calc(100svh - 72px)}
+  .ingresso figure{flex:1.6;padding:20px 0 40px var(--m)}
+  .ingresso figure img{max-height:calc(100svh - 130px);width:auto}
+  .ingresso .lato{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--m) 56px}
+  .cartiglio{flex-direction:column;align-items:flex-start;gap:6px;padding-bottom:22px}
+  .cartiglio .grande{font-size:52px}
+  .pagina-titolo{font-size:72px;padding-top:26px}
+  .parete{flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:72px 56px;padding:0 var(--m) 20px}
+  .opera{flex:0 0 auto}
+  .opera.l img{height:300px;width:auto}
+  .opera.p img{height:420px;width:auto}
+  .riga{padding:12px 0 0}
+  .soglia{padding:64px var(--m) 42px;margin:60px 0 46px}
+  .soglia .autore{font-size:clamp(60px,8vw,120px)}
+  .provini{grid-template-columns:repeat(8,1fr);gap:10px}
+  .opera-pag{display:grid;grid-template-columns:1.7fr 1fr;min-height:calc(100svh - 72px)}
+  .opera-pag .stampa{padding:20px 0 40px var(--m);align-items:center}
+  .opera-pag .stampa img{max-height:calc(100svh - 150px)}
+  .opera-pag aside{display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:40px}
+  .cartellino .autore{font-size:44px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

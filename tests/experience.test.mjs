@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -18,7 +19,7 @@ test('editorial guide acknowledges missing facts rather than making up productio
  const doc=selectionDocument([{id:'a',title:'Opera',credit:'Autore',privateField:'never'}]);
  assert.equal(doc.works[0].privateField,undefined);
 });
-test('AR model is a valid sized container containing only a bounded display copy',async()=>{
+test('AR model is a valid sized container containing only a bounded display copy',{skip:!existsSync('models/kavyar-01.glb')&&'models/kavyar-01.glb non è nel repository (models/*.glb è in .gitignore)'},async()=>{
  const data=await readFile('models/kavyar-01.glb');assert.equal(data.readUInt32LE(0),0x46546c67);assert.equal(data.readUInt32LE(4),2);assert.equal(data.readUInt32LE(8),data.length);
  const length=data.readUInt32LE(12),gltf=JSON.parse(data.subarray(20,20+length).toString());
  assert.equal(gltf.asset.version,'2.0');assert.equal(gltf.accessors[0].max[1]-.0, .45);

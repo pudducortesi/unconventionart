@@ -50,7 +50,7 @@ test('withdrawn images, arbitrary paths and write attempts cannot expose storage
   assert.equal((await handler(new Request(`${url}/functions/v1/gallery-public/catalogue`,{method:'POST'}))).status,405);
   assert.equal(calls,1);
 });
-test('image endpoint serves only published JPEG previews without caching',async()=>{
+test('image endpoint serves only published JPEG previews with a short browser cache',async()=>{
   let calls=0;
   const handler=createPublicGallery({url,serviceKey:'secret',fetchImpl:async(endpoint)=>{
     calls++;
@@ -59,7 +59,7 @@ test('image endpoint serves only published JPEG previews without caching',async(
     return new Response(new Uint8Array([255,216,255,217]));
   }});
   const response=await handler(new Request(`${url}/functions/v1/gallery-public/image/${id}`));
-  assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'no-store');
+  assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'public, max-age=300');assert(response.headers.get('etag'));
   const broken=createPublicGallery({url,serviceKey:'secret',fetchImpl:async()=>new Response('',{status:500})});
   assert.equal((await broken(new Request(`${url}/functions/v1/gallery-public/catalogue`))).status,503);
 });
