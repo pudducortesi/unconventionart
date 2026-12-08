@@ -19,7 +19,7 @@ function geometrie() {
     capelli: new T.SphereGeometry(0.137, 18, 8, 0, Math.PI * 2, 0, Math.PI * 0.55),
     sciarpa: new T.CylinderGeometry(0.205, 0.215, 0.09, 20, 1, true), braccio: new T.CapsuleGeometry(0.045, 0.5, 4, 8),
     anello: new T.RingGeometry(0.34, 0.4, 36), piano: new T.PlaneGeometry(0.9, 0.9),
-    gesso: new T.MeshLambertMaterial({ color: '#f4f2ee' }), grigio: new T.MeshLambertMaterial({ color: '#cbc6bd' }),
+    gesso: new T.MeshStandardMaterial({ color: '#f4f2ee', roughness: 0.85 }), grigio: new T.MeshStandardMaterial({ color: '#cbc6bd', roughness: 0.85 }),
     ombra: new T.MeshBasicMaterial({ map: new T.CanvasTexture(ombra), transparent: true, depthWrite: false }),
     rosso: new T.MeshBasicMaterial({ color: ROSSO_AUTORE }),
   };
@@ -42,7 +42,7 @@ function targhetta(nome, autore) {
 export function creaFigurina({ colore, nome = '', autore = false, trasparente = false } = {}) {
   const G = geometrie(), root = new T.Group(), materiali = [];
   const mat = m => { if (!trasparente) return m; const c = m.clone(); c.transparent = true; c.opacity = 0.45; materiali.push(c); return c; };
-  const accento = new T.MeshLambertMaterial({ color: autore ? ROSSO_AUTORE : colore || COLORI_FIGURINA[0] }); materiali.push(accento);
+  const accento = new T.MeshStandardMaterial({ color: autore ? ROSSO_AUTORE : colore || COLORI_FIGURINA[0], roughness: 0.8 }); materiali.push(accento);
   const add = (geo, m, y = 0) => { const x = new T.Mesh(geo, m); x.position.y = y; root.add(x); return x; };
   add(G.corpo, mat(G.gesso)); add(G.testa, mat(G.gesso), 1.43);
   const cap = add(G.capelli, mat(G.grigio), 1.445); cap.rotation.x = -0.25;

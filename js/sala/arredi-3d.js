@@ -7,22 +7,28 @@ import * as T from '../../vendor/three.module.js';
 import { CATALOGO } from './arredi.js';
 
 let M;
-function materiali() {
+// Materiali PBR: laccati satinati, tessuto e pelle con il loro rilievo, frassino tinto rovere venato, marmo Calacatta,
+// metalli verniciati e cromo. Le texture (images/sale, procedurali) arrivano dalla scena; senza, restano i colori.
+function materiali(tex = {}) {
   if (M) return M;
-  const lam = (color, extra = {}) => new T.MeshLambertMaterial({ color, ...extra });
+  const std = (color, extra = {}) => new T.MeshStandardMaterial({ color, roughness: 0.6, ...extra });
+  const rip = (t, n) => { if (!t) return null; const c = t.clone(); c.needsUpdate = true; c.repeat.set(n, n); return c; };
+  const nrm = (t, n, k) => t ? { normalMap: rip(t, n), normalScale: new T.Vector2(k, k) } : {};
   M = {
-    laccato: lam('#f4f3f0'),                          // laccato bianco opaco, ghisa bianca
-    tessuto: lam('#efece6'),                          // tessuto bianco caldo
-    guscio: lam('#efece6', { side: T.DoubleSide }),   // gusci sottili, visti da entrambi i lati
-    pelle: lam('#f6f4f0'),
-    marmo: lam('#f1efea'),
-    venatura: lam('#d9d5cd'),                         // il filo grigio sullo spessore del marmo
-    rovere: lam('#d8ccb6'),                           // frassino tinto rovere
-    nero: lam('#1c1c1b'),                             // acciaio verniciato nero, puntali
-    antracite: lam('#3a3e43'),                        // RAL 7016
-    cromo: lam('#cfd0d0'),
-    fuga: lam('#dedad3'),                             // le fughe tra le ante
+    laccato: std('#f2f1ed', { roughness: 0.32 }),                                   // laccato bianco satinato, ghisa bianca
+    tessuto: std('#ebe7df', { roughness: 0.96, ...nrm(tex.tessutoN, 6, 0.5) }),     // tessuto bianco caldo
+    guscio: std('#ebe7df', { roughness: 0.96, side: T.DoubleSide, ...nrm(tex.tessutoN, 3, 0.5) }),
+    pelle: std('#f3efe8', { roughness: 0.52, ...nrm(tex.pelleN, 2, 0.35) }),
+    marmo: std('#ffffff', { roughness: 0.18, map: rip(tex.marmo, 1) }),
+    venatura: std('#d9d5cd', { roughness: 0.3 }),                                     // il filo grigio sullo spessore del marmo
+    rovere: std('#ffffff', { roughness: 0.62, map: rip(tex.legno, 1), ...nrm(tex.legnoN, 1, 0.4) }), // frassino tinto rovere
+    nero: std('#1c1c1b', { roughness: 0.45, metalness: 0.25 }),                       // acciaio verniciato nero, puntali
+    antracite: std('#3a3e43', { roughness: 0.5, metalness: 0.3 }),                    // RAL 7016
+    cromo: std('#f0f0f0', { roughness: 0.12, metalness: 1 }),
+    fuga: std('#cbc7bf', { roughness: 0.7 }),                                         // le fughe tra le ante
   };
+  if (!tex.legno) M.rovere.color.set('#d8ccb6');
+  if (!tex.marmo) M.marmo.color.set('#f1efea');
   return M;
 }
 
@@ -139,8 +145,8 @@ const MODELLI = {
 };
 
 /** Tutti i pezzi dell'edificio in poche InstancedMesh. Restituisce il gruppo (da aggiungere alla scena). */
-export function costruisciArredi(arredi) {
-  materiali();
+export function costruisciArredi(arredi, { tex } = {}) {
+  materiali(tex);
   const gruppi = new Map();
   const mA = new T.Matrix4(), mP = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), uno = new T.Vector3(1, 1, 1), v = new T.Vector3();
   for (const a of arredi) {
