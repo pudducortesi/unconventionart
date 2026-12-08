@@ -77,7 +77,7 @@ for (const page of built) {
 }
 for (const page of built.filter(p => p.includes('/opera/'))) {
   const html = await readFile(page, 'utf8');
-  assert(/Richiedi informazioni/.test(html) && /<dt>Autore<\/dt>/.test(html) && /<dt>Serie<\/dt>/.test(html), `${rel(page)}: gallery label`);
+  assert(/Richiedi informazioni/.test(html) && /<dt>Fotografia<\/dt>/.test(html) && /<dt>Serie<\/dt>/.test(html), `${rel(page)}: gallery label`);
 }
 const ingresso = await readFile('dist/index.html', 'utf8');
 assert(/Guarda le opere/.test(ingresso) && /Entra nelle sale/.test(ingresso), 'Entrance offers works and rooms');

@@ -30,7 +30,7 @@ test('pagine: niente Edizioni senza dati, cartellino con autore e richiesta', ()
   const p = pagine({ ...m, base: '', css: 'c.css', fonts: { titolo: 'f.woff2' }, logo: 'l.webp', logo2x: 'l2.webp', ingressoJs: 'i.js', richiesta: s => `mailto:x@esempio.invalid?subject=${encodeURIComponent(s)}` });
   assert(!p.has('edizioni.html'));
   const opera = p.get(`opera/${catalogo[1].id.slice(0, 8)}.html`);
-  assert.match(opera, /Richiedi informazioni/); assert.match(opera, /<dt>Autore<\/dt><dd>UnconventionArt/); assert.doesNotMatch(opera, /_MG_/);
+  assert.match(opera, /Richiedi informazioni/); assert.match(opera, /<dt>Fotografia<\/dt><dd>UnconventionArt/); assert.doesNotMatch(opera, /_MG_/);
   assert.doesNotMatch(p.get('opere.html'), /da scrivere/);
   assert(p.has('autore/marta.html') && !p.has('autore/no.html'));
   const conEdizioni = componi({ catalogo, selezione, autori, sito, edizioni: { edizioni: [{ opera: catalogo[1].id, formato: '40×60' }] } });

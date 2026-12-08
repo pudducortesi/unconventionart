@@ -64,6 +64,8 @@ export function componi({ catalogo, selezione, autori, edizioni = { edizioni: []
       tecnica: scritto(proprio.tecnica) || scritto(comune.tecnica),
       anno: scritto(proprio.anno ?? comune.anno),
       edizione: scritto(proprio.edizione ?? comune.edizione),
+      modella: scritto(proprio.modella ?? comune.modella),
+      mua: scritto(proprio.mua ?? comune.mua),
       alt: scritto(proprio.alt) || scritto(comune.alt) || 'Fotografia',
       capitolo: capitolo?.id || null, indice, sorgente: o.sorgente || null,
     };
@@ -185,7 +187,9 @@ ${m.capitoli.map(c => `<section class="capitolo" aria-labelledby="t-${c.id}">${s
 <p class="autore"><a href="${base}autore/${o.autore}.html">${esc(o.autoreNome)}</a></p>
 <h1 class="${o.da_rinominare ? 'convenzione' : ''}">${esc(o.titolo)}${o.anno ? `, ${esc(o.anno)}` : ''}</h1>
 <dl>
-<dt>Autore</dt><dd>${esc(o.autoreNome)}</dd>
+<dt>Fotografia</dt><dd>${esc(o.autoreNome)}</dd>
+${o.modella ? `<dt>Modella</dt><dd>${esc(o.modella)}</dd>` : ''}
+${o.mua ? `<dt>Trucco e body painting</dt><dd>${esc(o.mua)}</dd>` : ''}
 <dt>Serie</dt><dd>${cap ? `<a href="${base}opere.html#${cap.id}">${esc(nomeCapitolo(cap))}</a> · ${i + 1} di ${vicini.length}` : `<a href="${base}provini.html">Provini</a>`}</dd>
 ${o.tecnica ? `<dt>Tecnica</dt><dd>${esc(o.tecnica)}</dd>` : ''}
 ${o.edizione ? `<dt>Edizione</dt><dd>${esc(o.edizione)}</dd>` : ''}
