@@ -7,7 +7,7 @@ import { build } from 'esbuild';
 import { cp, mkdir, rm, readFile, writeFile, readdir, access } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { validatePublishingConfig } from '../js/publishing.js';
-// Dicembre 2026: la facciata 2D («Carta bianca») è l'ingresso; le sale 3D («Plastico») stanno in sala.html.
+// Dicembre 2026: la facciata 2D («Carta bianca») è l'ingresso; l'edificio 3D («Plastico»: hall, promenade, sale) sta in sala.html.
 // Il vecchio museo (palazzo barocco, dipinti antichi, sala Plozzer) resta nel repository in
 // museo-precedente.html e js/museum/, ma NON entra nella build. archivio/ e bozze/ non entrano mai.
 const publishing = validatePublishingConfig(JSON.parse(await readFile('data/publishing.json','utf8')));

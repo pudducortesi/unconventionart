@@ -86,6 +86,26 @@ export function componi({ catalogo, selezione, autori, edizioni = { edizioni: []
   return { sito, autori: pubblici, capitoli, provini, opere, copertina, edizioni: listino, mostraEdizioni: listino.length > 0 };
 }
 
+/** Dati per l'edificio 3D: solo ciò che serve, niente indirizzi Supabase.
+ *  Capitoli (una sala ciascuno), Provini (una sala), copertina per la hall, sale «in allestimento». */
+export function datiSale(m) {
+  const sceltaOpera = o => ({ slug: o.slug, titolo: o.titolo, autoreNome: o.autoreNome, tecnica: o.tecnica, larghezza: o.larghezza, altezza: o.altezza, alt: o.alt, modella: o.modella || '', mua: o.mua || '', capitolo: o.capitolo || null });
+  const conCapitolo = new Set(m.capitoli.map(c => c.autore));
+  const allestimento = m.autori.filter(a => a.ruolo !== 'autore' && a.ruolo !== 'ospite' && !conCapitolo.has(a.id)).map(a => ({ id: a.id, titolo: a.nome }));
+  // Gli ospiti hanno una sala comune: finché nessuno ha opere autorizzate resta chiusa, senza nomi.
+  if (!m.autori.some(a => a.ruolo === 'ospite' && conCapitolo.has(a.id))) allestimento.push({ id: 'ospiti', titolo: 'Ospiti' });
+  return {
+    capitoli: m.capitoli.map(c => ({ id: c.id, numero: c.numero, serie: c.serie || '', titolo: nomeCapitolo(c), autore: c.autore, autoreNome: c.autoreNome, opere: c.opere })),
+    provini: m.provini,
+    copertina: m.copertina || null,
+    allestimento,
+    opere: Object.fromEntries([...m.opere.values()].map(o => [o.id, sceltaOpera(o)])),
+    autori: m.autori.map(a => ({ id: a.id, nome: a.nome, figurina: a.figurina || null })),
+    // account degli Incontri che vedono la propria figurina in rosso (autori): da configurare in data/autori.json
+    account: m.autori.map(a => a.account_incontri).filter(Boolean),
+  };
+}
+
 // ---------- HTML ----------
 const img = (m, o, { sizes = '100vw', lazy = true, cls = '', max = 1536 } = {}) => {
   const ws = LARGHEZZE.filter(w => w <= Math.max(max, 320));
@@ -196,7 +216,7 @@ ${o.edizione ? `<dt>Edizione</dt><dd>${esc(o.edizione)}</dd>` : ''}
 ${ed.map(e => `<dt>Stampa</dt><dd>${esc([e.formato, e.carta, e.tiratura && `tiratura ${e.tiratura}`].filter(Boolean).join(' · '))}${e.prezzo ? ` · ${esc(e.prezzo)}` : ' · prezzo su richiesta'}</dd>`).join('')}
 </dl>
 </div>
-<p class="azioni"><a class="btn pieno" href="${esc(richiesta(o))}">Richiedi informazioni</a>${cap ? `<a class="btn" href="${base}sala.html#opera=${o.id}">Vedila in sala</a>` : ''}</p>
+<p class="azioni"><a class="btn pieno" href="${esc(richiesta(o))}">Richiedi informazioni</a><a class="btn" href="${base}sala.html#opera=${o.id}">Vedila in sala</a></p>
 <nav class="passi" aria-label="Opere vicine">${prima ? `<a href="${base}opera/${prima.slug}.html" rel="prev">← Precedente</a>` : '<span></span>'}<a href="${base}${cap ? `opere.html#${cap.id}` : 'provini.html'}">Indice</a>${dopo ? `<a href="${base}opera/${dopo.slug}.html" rel="next">Successiva →</a>` : '<span></span>'}</nav>
 </aside>
 </article>`,
@@ -302,14 +322,7 @@ export async function costruisciFacciata({ dist = 'dist', offline } = {}) {
     await mkdir(dirname(join(dist, percorso)), { recursive: true });
     await writeFile(join(dist, percorso), html);
   }
-  // Dati per la sala 3D: solo ciò che serve, niente indirizzi Supabase.
-  const sale = {
-    capitoli: m.capitoli.map(c => ({ id: c.id, numero: c.numero, titolo: nomeCapitolo(c), autore: c.autore, autoreNome: c.autoreNome, opere: c.opere })),
-    opere: Object.fromEntries([...m.opere.values()].filter(o => o.capitolo).map(o => [o.id, { slug: o.slug, titolo: o.titolo, autoreNome: o.autoreNome, tecnica: o.tecnica, larghezza: o.larghezza, altezza: o.altezza, alt: o.alt }])),
-    autori: m.autori.map(a => ({ id: a.id, nome: a.nome, figurina: a.figurina || null })),
-    // account degli Incontri che vedono la propria figurina in rosso (autori): da configurare in data/autori.json
-    account: m.autori.map(a => a.account_incontri).filter(Boolean),
-  };
+  const sale = datiSale(m);
   await writeFile(join(dist, 'data/sale.json'), JSON.stringify(sale));
   console.log(`Facciata: ${m.capitoli.length} capitoli, ${m.provini.length} provini, ${m.opere.size} opere (fonte: ${fonte}), ${pagine(m).size} pagine.`);
   return m;
