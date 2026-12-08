@@ -1,3 +1,5 @@
-
 # Source research is never part of the deployment payload.
 research/
+# Materiale fuori dal sito: archivio e bozze non collegate (informativa da far validare).
+archivio/
+bozze/
