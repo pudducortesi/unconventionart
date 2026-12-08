@@ -105,3 +105,13 @@ body.davanti .joystick{display:none}
 .visore-azioni .btn{min-height:44px}
 @media (min-width:900px){.visore-cartellino{display:flex;align-items:center;gap:24px}.visore-cartellino p{flex:1}#visore-crediti{margin:0}}
 .pianta line,.pianta .arredo,.pianta .segno{pointer-events:none}
+
+/* ---------- Arredi: elenco nel pannello Sale (acceso solo con l'autorizzazione dei marchi) ---------- */
+#arredi{border-top:1px solid var(--filo);padding-top:12px;margin-bottom:14px}
+#arredi h3{font:700 20px/1 "Shoulders",sans-serif;text-transform:uppercase;margin-bottom:6px}
+#lista-arredi{list-style:none;display:grid;gap:6px;font-size:13px;line-height:1.35}
+#lista-arredi a{color:inherit;text-decoration:none;display:block}
+#lista-arredi a:hover strong,#lista-arredi a:focus-visible strong{text-decoration:underline}
+#lista-arredi strong{font-weight:700}
+#lista-arredi span{color:var(--grafite)}
+#lista-arredi .nota{color:var(--grafite);font-size:12px;margin-top:2px}

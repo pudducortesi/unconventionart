@@ -103,6 +103,8 @@ export function datiSale(m) {
     autori: m.autori.map(a => ({ id: a.id, nome: a.nome, figurina: a.figurina || null })),
     // account degli Incontri che vedono la propria figurina in rosso (autori): da configurare in data/autori.json
     account: m.autori.map(a => a.account_incontri).filter(Boolean),
+    // elenco «Arredi» con i marchi: spento finché il gruppo Alivar non lo autorizza (data/sito.json)
+    arredi: { elenco: m.sito?.arredi?.elenco === true },
   };
 }
 

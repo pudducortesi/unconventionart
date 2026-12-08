@@ -3,5 +3,6 @@
   "url": "https://unconventionart.vercel.app",
   "nome": "UnconventionArt",
   "richieste": { "email": "studio@unconventionart.com", "url": null, "da_verificare": true },
-  "instagram": null
+  "instagram": null,
+  "arredi": { "elenco": false, "nota": "Elenco «Arredi» (nome, designer, marchio, link alla pagina ufficiale) nel pannello Sale. Resta spento finché il gruppo Alivar non autorizza per iscritto la citazione dei marchi: vedi unconventionart-revisione/arredi/ARREDI.md." }
 }

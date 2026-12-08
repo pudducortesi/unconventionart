@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { componi, pagine, scritto, titoloGrezzo, datiSale } from '../tools/facciata.mjs';
+import { CATALOGO, elencoArredi } from '../js/sala/arredi.js';
 import { progettaEdificio, percorribile, percorso, areaDi, avvicina, davanti, crediti, contiene } from '../js/sala/edificio.js';
 
 const catalogo = ['a', 'b', 'c', 'd'].map((x, i) => ({ id: `${x}0000000-0000-4000-8000-00000000000${i}`, file: `_MG_520${i}`, larghezza: 1024, altezza: 1536, credito: 'UnconventionArt', titolo_live: `_MG_520${i}` }));
@@ -111,4 +113,43 @@ test('edificio: cresce con i capitoli; senza provini né sale chiuse resta coere
   assert(ed.aree.some(a => a.id === 'capitolo-2' && a.posti.length === 3));
   assert(!ed.aree.some(a => a.tipo === 'provini') && !ed.chiuse.length);
   assert.deepEqual(crediti({ autoreNome: 'A', modella: 'B', mua: 'B' }), ['Fotografia A', 'Modella, trucco e body painting B']);
+});
+
+// ---------- gli arredi ----------
+test('arredi: pezzi dei cataloghi ufficiali, misure vere, dentro la propria sala', () => {
+  const ed = progettaEdificio(datiProva());
+  const pezzi = ed.arredi.filter(a => a.tipo === 'pezzo');
+  assert(pezzi.length >= 20);
+  for (const a of pezzi) {
+    const c = CATALOGO[a.pezzo];
+    assert(c, a.pezzo);
+    assert.match(c.url, /^https:\/\/(www\.alivar\.com|www\.mvsevm\.it|internoitaliano\.com)\//, `${a.pezzo}: solo pagine ufficiali`);
+    assert(c.nome && c.designer && ['Alivar', 'Mvsevm', 'Interno Italiano'].includes(c.marchio));
+    // scala vera: sedute tra 35 e 50 cm, tavoli tra 70 e 76 cm, niente fuori misura
+    assert(c.misure.h > 0.3 && c.misure.h < 1.1 && c.misure.l < 3.1 && c.misure.p < 2);
+    const r = ed.aree.find(x => x.id === a.area).rect;
+    assert(a.x - a.w / 2 > r.x0 + 0.2 && a.x + a.w / 2 < r.x1 - 0.2 && a.z - a.d / 2 > r.z0 + 0.2 && a.z + a.d / 2 < r.z1 - 0.2, `${a.pezzo}: fuori dalla sala`);
+  }
+  // tutti e tre i marchi; l'elenco non ripete i pezzi
+  assert.deepEqual([...new Set(elencoArredi(ed.arredi).map(c => c.marchio))].sort(), ['Alivar', 'Interno Italiano', 'Mvsevm']);
+  assert.equal(new Set(elencoArredi(ed.arredi).map(c => c.url)).size, elencoArredi(ed.arredi).length);
+});
+test('arredi: la vista in asse e le porte restano libere, ogni opera si raggiunge', () => {
+  const ed = progettaEdificio(datiProva());
+  // dall'ingresso alla prima opera, una fascia di 2 m senza ostacoli
+  const prima = ed.posti[ed.asse];
+  for (let z = ed.ingresso.z; z > prima.z + 1.5; z -= 0.25) for (const x of [-1, 0, 1]) assert(!ed.ostacoli.some(o => contiene(o, { x, z })), `asse occupato a z=${z}`);
+  // porte, tappe dei percorsi ed entrate libere dagli arredi
+  for (const a of ed.aree) for (const t of [...(a.via || []), ...(a.entrata ? [a.entrata] : [])]) assert(percorribile(ed, t), `${a.id}: tappa occupata`);
+  for (const g of ed.passaggi) assert(!ed.ostacoli.some(o => o.x0 < g.rect.x1 && o.x1 > g.rect.x0 && o.z0 < g.rect.z1 && o.z1 > g.rect.z0), 'porta occupata');
+  // davanti a ogni stampa ci si può fermare
+  for (const p of ed.posti) {
+    const v = davanti(p), fermo = avvicina(ed, { x: p.x + Math.sin(p.ry) * Math.min(2.2, v.distanza), z: p.z + Math.cos(p.ry) * Math.min(2.2, v.distanza) });
+    assert(fermo && !ed.ostacoli.some(o => contiene(o, fermo)), `${p.opera}: non raggiungibile`);
+  }
+});
+test('arredi: l\'elenco con i marchi resta spento senza autorizzazione', async () => {
+  const sito = JSON.parse(await readFile('data/sito.json', 'utf8'));
+  assert.equal(sito.arredi?.elenco, false);
+  assert.equal(datiSale(m).arredi.elenco, false);
 });

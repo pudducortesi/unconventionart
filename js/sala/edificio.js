@@ -5,6 +5,8 @@
 // Tutto è calcolato dai dati: più capitoli = più sale laterali e promenade più lunga.
 // Modulo puro (niente three.js, niente DOM): lo usano la scena, la pianta e i test.
 // Coordinate in metri: x verso est, z verso l'ingresso (si entra guardando verso −z).
+// Gli arredi sono pezzi del gruppo Alivar in scala vera (js/sala/arredi.js); l'ingombro entra nelle collisioni.
+import { posa } from './arredi.js';
 
 export const MISURE = {
   margine: 0.45,      // distanza minima del visitatore dai muri
@@ -124,7 +126,8 @@ export function progettaEdificio(dati) {
   lucernari.push({ rect: rect(-0.8, 0.8, -L + 0.6, -0.6), y: P.h });
   for (let r = 0; r < file - 1; r++) {
     const z = -2 - (r + 1) * P.passo + 0.5;
-    for (const s of [-1, 1]) arredi.push({ tipo: 'panca', x: s * 2.25, z, w: 0.5, d: 2.6, h: 0.45, area: 'promenade' });
+    // panche di sosta tra una porta e l'altra, contro i muri: il centro resta libero (4 m) e la vista in asse pure
+    for (const s of [-1, 1]) arredi.push(posa('oriental', s * 2.65, z, s > 0 ? -Math.PI / 2 : Math.PI / 2, 'promenade'));
   }
 
   // ---------- sala del Capitolo I, in fondo, in asse con l'ingresso ----------
@@ -148,8 +151,8 @@ export function progettaEdificio(dati) {
     const ordine = ['fondo', 'destra', 'ingresso-destra', 'ingresso-sinistra', 'sinistra'].map(k => pareti.find(p => p.nome === k));
     ordine[0] = { ...ordine[0], a: { x: -1, z: r.z0 }, b: { x: 1, z: r.z0 }, len: 2 };
     posti.push(...appendi(ordine, c.opere, { lato: 2.4, centro: 1.85, fissi: { fondo: 1 }, opere, passoMinimo: 3 }).map(p => ({ ...p, area: c.id })));
-    // due panche ai lati dell'asse: la vista dalla hall alla prima opera resta libera
-    for (const s of [-1, 1]) arredi.push({ tipo: 'panca', x: s * 3.4, z: (r.z0 + r.z1) / 2, w: 0.55, d: 3.2, h: 0.45, area: c.id });
+    // due chaise longue ai lati dell'asse, rivolte alla prima opera: basse (80 cm), la vista dalla hall resta libera
+    for (const s of [-1, 1]) arredi.push(posa('lounge317', s * 3.4, (r.z0 + r.z1) / 2 + 1, Math.PI, c.id));
   }
 
   // ---------- sale laterali ----------
@@ -189,19 +192,29 @@ export function progettaEdificio(dati) {
       tinte.push({ x: xStanza + lato * 0.02, z: zc, ry: lato > 0 ? Math.PI / 2 : -Math.PI / 2, w: P.profondita, h: altezza, colore: '#e8ebe7', porta });
       testi.push({ tipo: 'parete', x: xStanza + lato * 0.04, z: zc + (lato > 0 ? -1 : 1) * (porta.w / 2 + 2.3), y: 1.75, ry: lato > 0 ? Math.PI / 2 : -Math.PI / 2, w: 2.6, h: 1.5,
         righe: [{ t: 'Provini', f: 'titolo' }, { t: `${ids.length} fotografie fuori dai capitoli` }, { t: '' }, { t: 'Fotografia', f: 'piccolo' }, { t: 'Riccardo Puddu Cortesi', f: 'nota' }, { t: 'Modella, trucco e body painting', f: 'piccolo' }, { t: 'Giulia Battistutta', f: 'nota' }] });
-      arredi.push({ tipo: 'panca', x: (r.x0 + r.x1) / 2 + lato * 1.5, z: zc + 2.6, w: 2.4, d: 0.55, h: 0.45, area: id });
+      // il tavolo da consultazione al centro, lungo l'asse della porta: le stampe sopra, si gira intorno
+      arredi.push(posa('vernissage', (r.x0 + r.x1) / 2 + lato * 0.6, zc, 0, id, { stampe: 8 }));
     } else {
       posti.push(...appendi(pareti, s.capitolo.opere, { lato: 2, centro: 1.7, opere, passoMinimo: 3 }).map(p => ({ ...p, area: id })));
-      arredi.push({ tipo: 'panca', x: (r.x0 + r.x1) / 2, z: zc, w: 3.2, d: 0.55, h: 0.45, area: id });
+      arredi.push(posa('boss160', (r.x0 + r.x1) / 2, zc, 0, id));
     }
   });
 
   // ---------- hall: accoglienza, tavolo, copertina, nome dello spazio ----------
   const cop = dati.copertina && opere[dati.copertina] ? dati.copertina : null;
   if (cop) posti.unshift({ ...misuraStampa(opere[cop].larghezza, opere[cop].altezza, 3.9), x: -7.75, z: 0.04, y: 2.55, ry: 0, opera: cop, parete: 'hall', area: 'hall', copertina: true, n: { x: 0, z: 1 } });
-  arredi.push({ tipo: 'banco', x: 9.4, z: 9.5, w: 0.9, d: 3.8, h: 1.05, area: 'hall' });
-  arredi.push({ tipo: 'tavolo', x: -6, z: 12.6, w: 2.8, d: 1.1, h: 0.74, area: 'hall' });
-  arredi.push({ tipo: 'panca', x: -7.75, z: 4.6, w: 2.6, d: 0.55, h: 0.45, area: 'hall' });
+  // accoglienza sotto il nome dello spazio: credenza bassa come banco, rivolta a chi entra, una sedia dietro
+  arredi.push(posa('kubit', 9.0, 9.5, -Math.PI / 2, 'hall'));
+  arredi.push(posa('annika', 10.25, 9.5, -Math.PI / 2, 'hall'));
+  // tavolo rotondo con i cataloghi verso la vetrata, quattro sedie intorno; il passaggio verso gli Incontri resta libero
+  const tavolo = { x: -6.5, z: 12.3 };
+  arredi.push(posa('radar', tavolo.x, tavolo.z, 0, 'hall', { cataloghi: true }));
+  for (const k of [0, 1, 2, 3]) {
+    const t = Math.PI / 4 + k * Math.PI / 2, cx = tavolo.x + Math.sin(t) * 1.02, cz = tavolo.z + Math.cos(t) * 1.02;
+    arredi.push({ ...posa('annika', cx, cz, t + Math.PI, 'hall'), w: 0.6, d: 0.6 });
+  }
+  // davanti alla copertina, un pouf quadrato: ci si siede da ogni lato
+  arredi.push(posa('boss120', -7.75, 5.2, 0, 'hall'));
   testi.push({ tipo: 'nome', x: H.w / 2 - 0.03, z: 9.5, y: 4.4, ry: -Math.PI / 2, w: 9, h: 2.4, righe: [{ t: 'We are', f: 'sopra' }, { t: 'UnconventionArt', f: 'grande' }] });
   const elenco = aree.filter(a => a.tipo === 'sala' || a.tipo === 'provini').map(a => ({ t: a.capitolo ? `${a.capitolo.numero} · ${a.capitolo.serie || a.capitolo.autoreNome}` : a.nome }));
   testi.push({ tipo: 'indice', x: 7.75, z: 0.03, y: 2.3, ry: 0, w: 4.2, h: 3.2, scala: 1.9,
@@ -220,7 +233,14 @@ export function progettaEdificio(dati) {
   lucernari.push({ rect: rect(ir.x0 + 3, ir.x1 - 3, ir.z0 + 3, ir.z1 - 3), y: I.h });
   tinte.push({ x: ir.x0 + 0.02, z: izc, ry: Math.PI / 2, w: I.d, h: I.h, colore: '#efe6df' });
   arredi.push({ tipo: 'pedana', x: ir.x0 + 1.6, z: izc, w: 2.4, d: 5, h: 0.18, area: 'incontri' });
-  for (const dx of [4.4, 6.6, 8.8]) arredi.push({ tipo: 'panca', x: ir.x0 + dx, z: izc, w: 0.5, d: 3.4, h: 0.45, area: 'incontri' });
+  // il talk: due sedie sulla pedana, un tavolino in mezzo, rivolte al pubblico
+  for (const k of [-1, 1]) arredi.push(posa('annika', ir.x0 + 1.5, izc + k * 0.85, Math.PI / 2, 'incontri', { y: 0.18 }));
+  arredi.push(posa('bloom', ir.x0 + 1.55, izc, 0, 'incontri', { y: 0.18 }));
+  // tre file di sedie impilabili verso la pedana; ai lati e dietro si passa e si sta in piedi
+  for (const dx of [4.4, 5.35, 6.3]) for (let j = 0; j < 6; j++) arredi.push(posa('meta', ir.x0 + dx, izc + (j - 2.5) * 0.56, -Math.PI / 2, 'incontri'));
+  // l'inaugurazione: un tavolo lungo verso la vetrata e due tavolini di servizio
+  arredi.push(posa('board', ir.x0 + 6.2, ir.z1 - 1.35, 0, 'incontri'));
+  for (const dx of [3.9, 8.5]) arredi.push(posa('bloom', ir.x0 + dx, ir.z1 - 1.35, 0, 'incontri'));
   testi.push({ tipo: 'parete', x: ir.x0 + 0.05, z: izc, y: 3.3, ry: Math.PI / 2, w: 4.4, h: 1.1, righe: [{ t: 'Incontri', f: 'titolo' }, { t: 'Inaugurazioni e visite insieme · solo su invito' }] });
 
   // ---------- muri della promenade, con i varchi delle soglie ----------

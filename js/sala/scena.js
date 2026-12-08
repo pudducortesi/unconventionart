@@ -10,6 +10,8 @@ import { progettaEdificio, areaDi, percorribile, avvicina, percorso, passo, dava
 import { creaFigurina, coloreFigurina } from './figurine.js';
 import { disegnaPianta } from './pianta.js';
 import { creaVisore } from './visore.js';
+import { costruisciArredi } from './arredi-3d.js';
+import { elencoArredi } from './arredi.js';
 
 const $ = s => document.querySelector(s);
 const COLORE = { carta: '#ffffff', muroLato: '#f6f5f2', soffitto: '#e9e8e4', pigmento: '#121211', resina: '#e2dfd9', gesso: '#f2f1ee' };
@@ -51,7 +53,7 @@ export async function apriSale({ dati, entry, annuncia }) {
     aoAlto: new T.MeshBasicMaterial({ map: tela(8, 64, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(60,50,40,.07)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }), transparent: true, depthWrite: false, side: T.DoubleSide }),
     ombra: new T.MeshBasicMaterial({ map: tela(128, 128, (g, w, h) => { g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 14; g.shadowOffsetX = 1000; g.fillRect(34 - 1000, 34, w - 68, h - 68); }), transparent: true, depthWrite: false, opacity: 0.45 }),
     ombraTerra: new T.MeshBasicMaterial({ map: tela(64, 64, (g, w, h) => { g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 10; g.shadowOffsetX = 1000; g.fillRect(14 - 1000, 14, w - 28, h - 28); }), transparent: true, depthWrite: false, opacity: 0.35 }),
-    rovere: new T.MeshLambertMaterial({ color: '#d8ccb6' }), bianco: new T.MeshLambertMaterial({ color: '#f4f3f0' }), ferro: new T.MeshLambertMaterial({ color: '#1c1c1b' }),
+    bianco: new T.MeshLambertMaterial({ color: '#f4f3f0' }),
   };
   M.resina.map.wrapS = M.resina.map.wrapT = T.RepeatWrapping;
   const piano = (w, h, mat, pos, rot, padre = scene) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), mat); m.position.set(...pos); m.rotation.set(...rot); padre.add(m); return m; };
@@ -170,19 +172,16 @@ export async function apriSale({ dati, entry, annuncia }) {
     piano(t.w, t.h, mat, [t.x + nx * 0.01, t.y, t.z + nz * 0.01], [0, t.ry, 0]);
   }
 
-  // ---------- arredi: pochi, contemporanei, con un'ombra morbida a terra ----------
+  // ---------- arredi: pezzi del gruppo Alivar in scala vera, modelli semplificati «ispirati a»; ombra morbida a terra ----------
   for (const a of ed.arredi) {
-    piano(a.w + 0.5, a.d + 0.5, M.ombraTerra, [a.x, 0.008, a.z], [-Math.PI / 2, 0, 0]);
-    if (a.tipo === 'panca') { scatola(a.w, 0.06, a.d, M.rovere, [a.x, a.h - 0.03, a.z]); scatola(a.w * 0.8, a.h - 0.06, a.d * 0.8, M.bianco, [a.x, (a.h - 0.06) / 2, a.z]); }
-    else if (a.tipo === 'banco') { scatola(a.w, a.h, a.d, M.bianco, [a.x, a.h / 2, a.z]); scatola(a.w + 0.04, 0.035, a.d + 0.04, M.ferro, [a.x, a.h, a.z]); scatola(0.3, 0.04, 0.22, M.rovere, [a.x, a.h + 0.04, a.z - 0.8]); }
-    else if (a.tipo === 'tavolo') {
-      scatola(a.w, 0.04, a.d, M.bianco, [a.x, a.h, a.z]);
-      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) scatola(0.04, a.h, 0.04, M.ferro, [a.x + sx * (a.w / 2 - 0.08), a.h / 2, a.z + sz * (a.d / 2 - 0.08)]);
-      // cataloghi sul tavolo
-      [[-0.8, 0, '#121211'], [-0.35, 0.1, '#f7f6f3'], [0.3, -0.05, '#c9c3b8'], [0.75, 0.12, '#121211']].forEach(([dx, dz, c], i) => scatola(0.24, 0.03 + (i % 2) * 0.02, 0.32, new T.MeshLambertMaterial({ color: c }), [a.x + dx, a.h + 0.035, a.z + dz]));
-    }
-    else if (a.tipo === 'pedana') scatola(a.w, a.h, a.d, M.bianco, [a.x, a.h / 2, a.z]);
+    const ombra = a.pezzo === 'meta' ? 0.25 : 0.4;
+    piano(a.w + ombra, a.d + ombra, M.ombraTerra, [a.x, (a.y || 0) + 0.008, a.z], [-Math.PI / 2, 0, 0]);
+    if (a.tipo === 'pedana') scatola(a.w, a.h, a.d, M.bianco, [a.x, a.h / 2, a.z]);
+    if (a.cataloghi) [[-0.4, -0.1, 0.4, '#121211'], [-0.05, 0.25, -0.3, '#f7f6f3'], [0.3, -0.2, 0.9, '#c9c3b8']].forEach(([dx, dz, r, c], i) => {
+      const m = scatola(0.24, 0.025 + (i % 2) * 0.015, 0.32, new T.MeshLambertMaterial({ color: c }), [a.x + dx, a.h + 0.02, a.z + dz]); m.rotation.y = r;
+    });
   }
+  scene.add(costruisciArredi(ed.arredi.filter(a => a.tipo === 'pezzo')));
 
   // ---------- le stampe: a filo, staccate 4 cm dal muro; il bianco della foto è il bianco del muro ----------
   const posti = ed.posti;
@@ -195,6 +194,16 @@ export async function apriSale({ dati, entry, annuncia }) {
     const foto = new T.Mesh(new T.PlaneGeometry(p.w, p.h), new T.MeshBasicMaterial({ color: COLORE.gesso, toneMapped: false }));
     foto.userData = { posto: i, sfondo }; g.add(foto); cliccabili.push(foto);
     scene.add(g); p.foto = foto; p.gruppo = g;
+  }
+  // sul tavolo dei Provini, alcune stampe sciolte: condividono il materiale dei provini a parete,
+  // quindi si vedono quando quelle sono caricate e non scaricano nulla in più
+  for (const a of ed.arredi.filter(x => x.stampe)) {
+    const sala = ed.aree.find(x => x.id === a.area), scelte = (sala?.posti || []).slice(0, a.stampe).map(i => posti[i]);
+    scelte.forEach((p, k) => {
+      const col = k % 4, riga = Math.floor(k / 4), lato = 0.3, w = p.w >= p.h ? lato : lato * p.w / p.h, h = p.w >= p.h ? lato * p.h / p.w : lato;
+      const m = piano(w, h, p.foto.material, [a.x - a.w / 2 + 0.45 + col * (a.w - 0.9) / 3, a.h + 0.004, a.z + (riga ? 0.24 : -0.24)], [-Math.PI / 2, 0, (k % 3 - 1) * 0.06]);
+      m.userData.foro = true;
+    });
   }
   const cartellino = p => {
     // il cartellino a parete accanto alla stampa (le piccole dei Provini non ce l'hanno: c'è il testo di sala)
@@ -403,6 +412,20 @@ export async function apriSale({ dati, entry, annuncia }) {
       li.append(b); ul.append(li);
     }
   }
+  // Arredi: nome, designer e marchio con il link alla pagina ufficiale. Solo se acceso in data/sito.json
+  // (arredi.elenco), cioè dopo l'autorizzazione scritta del gruppo Alivar a citare i marchi.
+  if (dati.arredi?.elenco) {
+    const ul = $('#lista-arredi');
+    for (const c of elencoArredi(ed.arredi)) {
+      const li = document.createElement('li'), a = document.createElement('a'), n = document.createElement('strong'), d = document.createElement('span');
+      a.href = c.url; a.target = '_blank'; a.rel = 'noopener';
+      n.textContent = c.nome; d.textContent = ` · ${c.designer} · ${c.marchio}`;
+      a.append(n, d); li.append(a); ul.append(li);
+    }
+    const nota = document.createElement('li'); nota.className = 'nota'; nota.textContent = 'In sala, modelli semplificati ispirati ai pezzi originali.';
+    ul.append(nota);
+    $('#arredi').hidden = false;
+  }
   $('#apri-sale').onclick = () => { elencoSale(); $('#sale').showModal(); };
   for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
 
@@ -518,8 +541,10 @@ export async function apriSale({ dati, entry, annuncia }) {
     const centroIncontri = ed.aree.find(a => a.id === 'incontri')?.rect;
     gente.forEach(([nome, colore, dx, dz, r, autore], k) => {
       const f = creaFigurina({ nome, colore, autore });
-      const q = dove === 'incontri' && centroIncontri ? { x: centroIncontri.x0 + 3.2 + k * 2.2, z: (centroIncontri.z0 + centroIncontri.z1) / 2 + (k - 1) * 1.6 } : (avvicina(ed, { x: pos.x + dx, z: pos.z + dz }) || pos);
-      f.position.set(q.x, 0, q.z); f.rotation.y = dove === 'incontri' ? Math.PI / 2 + r * 0.2 : r; scene.add(f);
+      // agli Incontri: l'autore davanti alla pedana, gli ospiti in piedi dietro le file di sedie
+      const zc = centroIncontri ? (centroIncontri.z0 + centroIncontri.z1) / 2 : 0;
+      const q = dove === 'incontri' && centroIncontri ? [{ x: centroIncontri.x0 + 7.4, z: zc - 1.2 }, { x: centroIncontri.x0 + 7.6, z: zc + 1.4 }, { x: centroIncontri.x0 + 3.4, z: zc + 0.2 }][k] : (avvicina(ed, { x: pos.x + dx, z: pos.z + dz }) || pos);
+      f.position.set(q.x, 0, q.z); f.rotation.y = dove === 'incontri' ? (autore ? Math.PI / 2 : -Math.PI / 2 + r * 0.2) : r; scene.add(f);
     });
     sveglia();
   };
