@@ -1,6 +1,7 @@
-// L'edificio delle sale, linguaggio «Carta bianca» + «Plastico»: muri bianchi come il fondo delle foto,
-// pavimento in resina chiara, luce zenitale dai lucernari, stampe a filo senza cornice, soglie nere con
-// autore e serie, persone come figurine di gesso.
+// L'edificio delle sale, linguaggio «Carta bianca» + «Plastico»: muri in intonaco bianco, pavimento in resina,
+// luce zenitale dai lucernari e faretti sulle stampe (luce cotta in build, js/sala/luce.js), stampe montate su
+// supporto con il loro spessore e l'ombra sul muro, soglie nere con autore e serie, persone come figurine di gesso.
+// Si guarda ad altezza d'occhi (1,60 m) con un campo visivo naturale.
 // Riusa del motore esistente: createControls (tastiera, trascinamento, tocchi, joystick), createArtStream
 // (texture caricate e rilasciate in streaming), gli Incontri (social-space) con le figurine.
 import * as T from '../../vendor/three.module.js';
@@ -12,9 +13,13 @@ import { disegnaPianta } from './pianta.js';
 import { creaVisore } from './visore.js';
 import { costruisciArredi } from './arredi-3d.js';
 import { elencoArredi } from './arredi.js';
+import { atlante, uvLuce } from './luce.js';
+import { costruisciInvolucro, caricaLuce, caricaTexture, ambiente, materialeCotto, sondeRiflessi } from './involucro.js';
 
 const $ = s => document.querySelector(s);
-const COLORE = { carta: '#ffffff', muroLato: '#f6f5f2', soffitto: '#e9e8e4', pigmento: '#121211', resina: '#e2dfd9', gesso: '#f2f1ee' };
+const COLORE = { carta: '#ffffff', pigmento: '#121211', gesso: '#f2f1ee', stampa: '#ffffff', provino: '#ffffff' };
+const ESPOSIZIONE = 1.35;
+const OCCHI = 1.6;   // altezza degli occhi
 
 export async function apriSale({ dati, entry, annuncia }) {
   const telefono = matchMedia('(pointer:coarse)').matches || innerWidth < 900;
@@ -24,89 +29,70 @@ export async function apriSale({ dati, entry, annuncia }) {
   try { await Promise.race([Promise.all([document.fonts.load('700 80px Shoulders'), document.fonts.load('400 40px Instrument')]), new Promise(r => setTimeout(r, 1500))]); } catch {}
 
   const canvas = $('#scena');
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
+  // Qualità scelta da sola, senza menu: «telefono» (solo luce cotta, niente post-produzione) o «computer»
+  // (texture più fini, occlusione ambientale in tempo reale sopra la luce cotta).
+  const qualita = telefono ? 'telefono' : 'computer';
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: telefono ? 'low-power' : 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, telefono ? 2 : 1.5));
   renderer.outputColorSpace = T.SRGBColorSpace;
+  // tone mapping cinematografico con l'esposizione tarata sui muri bianchi: il bianco resta bianco, le luci alte non bruciano
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = ESPOSIZIONE;
   const scene = new T.Scene();
   scene.background = new T.Color(COLORE.carta);
-  scene.fog = new T.Fog(COLORE.carta, 48, 120);
-  const camera = new T.PerspectiveCamera(telefono ? 68 : 52, 1, 0.1, 160);
-  scene.add(new T.HemisphereLight('#ffffff', '#d6d1c8', 2.4));
-  const sole = new T.DirectionalLight('#ffffff', 1.0); sole.position.set(-2, 8, 3); scene.add(sole);
-  const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  // aria appena velata sulle grandi distanze (la promenade è lunga 32 m)
+  scene.fog = new T.Fog('#efeeeb', 40, 150);
+  const camera = new T.PerspectiveCamera(telefono ? 65 : 45, 1, 0.08, 160);
+  const maxAniso = Math.min(telefono ? 4 : 8, renderer.capabilities.getMaxAnisotropy());
 
-  // ---------- materiali: colori piatti, la luce è dipinta (gradienti morbidi), niente calcoli costosi ----------
+  // ---------- luce cotta, texture e ambiente per i riflessi (tutto dopo «Entra») ----------
+  const at = atlante(ed);
+  const [luce, tex] = await Promise.all([caricaLuce(at), caricaTexture(renderer, telefono)]);
+  scene.environment = ambiente(renderer);
+  scene.environmentIntensity = 1.45;   // arredi e figurine: la luce dell'ambiente
+
+  // ---------- materiali di servizio ----------
   const tela = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = maxAniso; return t; };
   const base = (color, extra = {}) => new T.MeshBasicMaterial({ color, side: T.DoubleSide, ...extra });
   const M = {
-    muroZ: base(COLORE.carta), muroX: base(COLORE.muroLato), soffitto: base(COLORE.soffitto), nero: base(COLORE.pigmento),
-    lucernario: base('#ffffff'),
-    vetro: new T.MeshBasicMaterial({ map: tela(512, 128, (g, w, h) => { g.fillStyle = '#e6e9ea'; g.fillRect(0, 0, w, h); g.fillStyle = '#2b2b2a'; for (let i = 0; i <= 8; i++) g.fillRect(i * (w / 8) - 2, 0, 4, h); g.fillRect(0, h * 0.78, w, 3); }), side: T.DoubleSide }),
-    resina: new T.MeshBasicMaterial({ map: tela(512, 512, (g, w, h) => {
-      // resina cementizia: un fondo caldo e una grana fine, appena visibile
-      g.fillStyle = COLORE.resina; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 60; i++) { const r = 30 + Math.random() * 90, x = Math.random() * w, y = Math.random() * h, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(255,255,255,${0.05 + Math.random() * 0.05})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
-      for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '110,100,85'},${0.04 + Math.random() * 0.06})`; g.fillRect(Math.random() * w, Math.random() * h, 1.2, 1.2); }
-    }) }),
-    pozza: new T.MeshBasicMaterial({ map: tela(64, 64, (g, w, h) => { const r = g.createRadialGradient(32, 32, 4, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); }), transparent: true, depthWrite: false }),
-    ao: new T.MeshBasicMaterial({ map: tela(8, 64, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(60,50,40,.10)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }), transparent: true, depthWrite: false, side: T.DoubleSide }),
-    aoAlto: new T.MeshBasicMaterial({ map: tela(8, 64, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(60,50,40,.07)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }), transparent: true, depthWrite: false, side: T.DoubleSide }),
-    ombra: new T.MeshBasicMaterial({ map: tela(128, 128, (g, w, h) => { g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 14; g.shadowOffsetX = 1000; g.fillRect(34 - 1000, 34, w - 68, h - 68); }), transparent: true, depthWrite: false, opacity: 0.45 }),
-    ombraTerra: new T.MeshBasicMaterial({ map: tela(64, 64, (g, w, h) => { g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 10; g.shadowOffsetX = 1000; g.fillRect(14 - 1000, 14, w - 28, h - 28); }), transparent: true, depthWrite: false, opacity: 0.35 }),
-    bianco: new T.MeshLambertMaterial({ color: '#f4f3f0' }),
+    nero: base(COLORE.pigmento),
+    // l'ombra della stampa sul muro: la luce del faretto viene dall'alto e dal davanti, l'ombra cade un poco in basso
+    ombra: new T.MeshBasicMaterial({ map: tela(128, 128, (g, w, h) => { g.shadowColor = 'rgba(0,0,0,.42)'; g.shadowBlur = 9; g.shadowOffsetX = 1000; g.fillRect(26 - 1000, 26, w - 52, h - 52); }), transparent: true, depthWrite: false, opacity: 0.55, toneMapped: false }),
+    supporto: new T.MeshStandardMaterial({ color: '#e9e8e4', roughness: 0.5, metalness: 0.1 }),
   };
-  M.resina.map.wrapS = M.resina.map.wrapT = T.RepeatWrapping;
   const piano = (w, h, mat, pos, rot, padre = scene) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), mat); m.position.set(...pos); m.rotation.set(...rot); padre.add(m); return m; };
   const scatola = (w, h, d, mat, pos) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.position.set(...pos); scene.add(m); return m; };
-  const pavimenti = [];
 
-  // ---------- pavimenti, soffitti, lucernari ----------
-  const pavimento = (r, mat, y = 0) => {
-    const w = r.x1 - r.x0, d = r.z1 - r.z0;
-    let m = mat;
-    if (mat === M.resina) { m = mat.clone(); m.map = mat.map.clone(); m.map.needsUpdate = true; m.map.repeat.set(w / 4, d / 4); }
-    const p = piano(w, d, m, [(r.x0 + r.x1) / 2, y, (r.z0 + r.z1) / 2], [-Math.PI / 2, 0, 0]); pavimenti.push(p); return p;
-  };
-  for (const a of ed.aree) {
-    pavimento(a.rect, M.resina);
-    const w = a.rect.x1 - a.rect.x0, d = a.rect.z1 - a.rect.z0, cx = (a.rect.x0 + a.rect.x1) / 2, cz = (a.rect.z0 + a.rect.z1) / 2;
-    piano(w, d, M.soffitto, [cx, a.altezza, cz], [Math.PI / 2, 0, 0]);
+  // ---------- involucro: pavimenti, muri con battiscopa, soffitti, lucernari, griglie, binari e faretti ----------
+  const inv = costruisciInvolucro({ ed, at, luce, tex, scene, telefono });
+  const pavimenti = [...inv.pavimenti];
+  // Un piano qualsiasi appoggiato a un muro prende la luce di quel muro (stesse coordinate nella lightmap).
+  const _v = new T.Vector3(), _n = new T.Vector3();
+  function sulMuro(mesh) {
+    mesh.updateMatrixWorld(true);
+    _n.set(0, 0, 1).applyQuaternion(mesh.getWorldQuaternion(new T.Quaternion()));
+    const pos = mesh.geometry.attributes.position, centro = mesh.getWorldPosition(new T.Vector3());
+    const c = at.superfici.find(c => c.tipo === 'muro' && c.n.x * _n.x + c.n.z * _n.z > 0.9
+      && Math.abs((centro.x - c.o.x) * c.n.x + (centro.z - c.o.z) * c.n.z) < 0.12
+      && (() => { const s = (centro.x - c.o.x) * c.u.x + (centro.z - c.o.z) * c.u.z; return s > -0.1 && s < c.lu + 0.1; })());
+    if (!c || !luce) return false;
+    const uv1 = new Float32Array(pos.count * 2);
+    for (let i = 0; i < pos.count; i++) { _v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld); const [u, v] = uvLuce(at, c, _v); uv1[i * 2] = u; uv1[i * 2 + 1] = v; }
+    mesh.geometry.setAttribute('uv1', new T.BufferAttribute(uv1, 2));
+    return true;
   }
-  for (const g of ed.passaggi) pavimento(g.rect, M.resina, 0.001);
-  for (const l of ed.lucernari) {
-    const w = l.rect.x1 - l.rect.x0, d = l.rect.z1 - l.rect.z0, cx = (l.rect.x0 + l.rect.x1) / 2, cz = (l.rect.z0 + l.rect.z1) / 2;
-    piano(w, d, M.lucernario, [cx, l.y - 0.02, cz], [Math.PI / 2, 0, 0]);
-    // la luce che cade dall'alto: una pozza chiara sul pavimento
-    piano(w + 4, d + 4, M.pozza, [cx, 0.006, cz], [-Math.PI / 2, 0, 0]);
-  }
-
-  // ---------- muri: pezzi pieni tra i varchi, architravi sopra ----------
-  for (const m of ed.muri) {
-    const dx = m.b.x - m.a.x, dz = m.b.z - m.a.z, len = Math.hypot(dx, dz), lungoX = Math.abs(dx) > Math.abs(dz);
-    const ux = dx / len, uz = dz / len, ry = Math.atan2(-uz, ux);
-    const mat = m.vetrata ? M.vetro : lungoX ? M.muroZ : M.muroX;
-    const s0 = lungoX ? m.a.x : m.a.z, verso = Math.sign(lungoX ? dx : dz);
-    const ap = (m.aperture || []).map(o => { const u = [(o.da - s0) * verso, (o.a - s0) * verso].sort((p, q) => p - q); return { da: u[0], a: u[1], h: o.h }; }).sort((p, q) => p.da - q.da);
-    const pezzo = (da, a, y0, y1) => {
-      if (a - da < 0.01 || y1 - y0 < 0.01) return;
-      const c = (da + a) / 2, x = m.a.x + ux * c, z = m.a.z + uz * c;
-      piano(a - da, y1 - y0, mat, [x, (y0 + y1) / 2, z], [0, ry, 0]);
-      if (y0 === 0 && !m.vetrata) for (const k of [-1, 1]) {
-        piano(a - da, 0.4, M.ao, [x - uz * k * 0.006, 0.2, z + ux * k * 0.006], [0, ry, 0]);
-        piano(a - da, 0.5, M.aoAlto, [x - uz * k * 0.006, m.h - 0.25, z + ux * k * 0.006], [0, ry, 0]);
-      }
-    };
-    let s = 0;
-    for (const o of ap) { pezzo(s, o.da, 0, m.h); pezzo(o.da, o.a, o.h, m.h); s = o.a; }
-    pezzo(s, len, 0, m.h);
-  }
+  const cotto = (mat, riflessi = 0.5) => materialeCotto({ map: mat.map || null, color: mat.color, transparent: mat.transparent, alphaTest: mat.alphaTest, depthWrite: mat.depthWrite, roughness: 0.9, side: T.FrontSide }, luce, { riflessi });
   for (const t of ed.tinte) {
-    const mat = base(t.colore), tx = Math.cos(t.ry), tz = -Math.sin(t.ry);
-    if (!t.porta) { piano(t.w, t.h, mat, [t.x, t.h / 2, t.z], [0, t.ry, 0]); continue; }
-    // la parete della porta: due campiture e l'architrave, il varco resta libero
-    const lato = (t.w - t.porta.w) / 2, off = (t.porta.w + lato) / 2;
-    for (const k of [-1, 1]) piano(lato, t.h, mat, [t.x + tx * k * off, t.h / 2, t.z + tz * k * off], [0, t.ry, 0]);
-    piano(t.porta.w, t.h - t.porta.h, mat, [t.x, (t.h + t.porta.h) / 2, t.z], [0, t.ry, 0]);
+    const tx = Math.cos(t.ry), tz = -Math.sin(t.ry);
+    const pezzi = !t.porta ? [[t.w, t.h, t.x, t.h / 2, t.z]] : (() => {
+      // la parete della porta: due campiture e l'architrave, il varco resta libero
+      const lato = (t.w - t.porta.w) / 2, off = (t.porta.w + lato) / 2;
+      return [...[-1, 1].map(k => [lato, t.h, t.x + tx * k * off, t.h / 2, t.z + tz * k * off]), [t.porta.w, t.h - t.porta.h, t.x, (t.h + t.porta.h) / 2, t.z]];
+    })();
+    for (const [w, h, x, y, z] of pezzi) {
+      const m = piano(w, h, base(t.colore), [x, y, z], [0, t.ry, 0]);
+      if (sulMuro(m)) m.material = materialeCotto({ color: t.colore, roughness: 0.92 }, luce, { riflessi: 0.12 });
+    }
   }
 
   // ---------- scritte: soglie nere, nome dello spazio, indice delle sale, testi di sala ----------
@@ -126,7 +112,7 @@ export async function apriSale({ dati, entry, annuncia }) {
         g.fillStyle = '#e4e1db'; g.fillRect(px, py, pw, ph);
         g.fillStyle = '#cdc9c1'; g.fillRect(px + pw / 2 - 1, py, 2, ph);
         g.fillStyle = '#bdb8af'; g.fillRect(px + pw / 2 - 0.16 * k, py + ph * 0.48, 0.05 * k, 0.3 * k); g.fillRect(px + pw / 2 + 0.11 * k, py + ph * 0.48, 0.05 * k, 0.3 * k);
-      } else g.clearRect(px, py, pw, ph);
+      } else g.clearRect(px, py + 3, pw, ph - 3);   // il bordo del varco resta nero: nessuna riga chiara filtrata
       g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
       const spazio = py, nome = s.autore.toUpperCase();
       adatta(g, nome, `700 ${Math.min(spazio * 0.42, (s.sottile ? 0.55 : 0.8) * k)}px Shoulders, sans-serif`, W * 0.86);
@@ -134,7 +120,9 @@ export async function apriSale({ dati, entry, annuncia }) {
       adatta(g, s.serie, `400 ${0.2 * k}px Instrument, sans-serif`, W * 0.86);
       g.fillStyle = '#d9d7d2'; g.fillText(s.serie, W / 2, spazio * 0.56 + 0.36 * k);
     }, s.chiusa ? false : 'varco');
-    const pannello = piano(s.w, s.h, mat, [s.x + nx * 0.012, s.h / 2, s.z + nz * 0.012], [0, s.ry, 0]);
+    const pannello = piano(s.w, s.h, mat, [s.x + nx * 0.02, s.h / 2, s.z + nz * 0.02], [0, s.ry, 0]);
+    // la soglia è pittura nera sul muro: prende la stessa luce del muro (lucernario, rimbalzo)
+    if (sulMuro(pannello)) pannello.material = cotto(mat, 0.2);
     pannello.userData.foro = !s.chiusa;   // il varco è trasparente: i tocchi passano
     if (s.chiusa || !s.profondita) continue;
     // il passaggio nero: lati e cielino, poi la cornice nera sul lato della sala
@@ -173,28 +161,36 @@ export async function apriSale({ dati, entry, annuncia }) {
   }
 
   // ---------- arredi: pezzi del gruppo Alivar in scala vera, modelli semplificati «ispirati a»; ombra morbida a terra ----------
+  // (le ombre a terra degli arredi sono nella luce cotta del pavimento)
   for (const a of ed.arredi) {
-    const ombra = a.pezzo === 'meta' ? 0.25 : 0.4;
-    piano(a.w + ombra, a.d + ombra, M.ombraTerra, [a.x, (a.y || 0) + 0.008, a.z], [-Math.PI / 2, 0, 0]);
-    if (a.tipo === 'pedana') scatola(a.w, a.h, a.d, M.bianco, [a.x, a.h / 2, a.z]);
+    if (a.tipo === 'pedana') scatola(a.w, a.h, a.d, inv.materiali.bianco, [a.x, a.h / 2, a.z]);
     if (a.cataloghi) [[-0.4, -0.1, 0.4, '#121211'], [-0.05, 0.25, -0.3, '#f7f6f3'], [0.3, -0.2, 0.9, '#c9c3b8']].forEach(([dx, dz, r, c], i) => {
-      const m = scatola(0.24, 0.025 + (i % 2) * 0.015, 0.32, new T.MeshLambertMaterial({ color: c }), [a.x + dx, a.h + 0.02, a.z + dz]); m.rotation.y = r;
+      const m = scatola(0.24, 0.025 + (i % 2) * 0.015, 0.32, new T.MeshStandardMaterial({ color: c, roughness: 0.6 }), [a.x + dx, a.h + 0.02, a.z + dz]); m.rotation.y = r;
     });
   }
-  scene.add(costruisciArredi(ed.arredi.filter(a => a.tipo === 'pezzo')));
+  scene.add(costruisciArredi(ed.arredi.filter(a => a.tipo === 'pezzo'), { tex }));
 
-  // ---------- le stampe: a filo, staccate 4 cm dal muro; il bianco della foto è il bianco del muro ----------
+  // ---------- le stampe: su supporto rigido di 2 cm, staccate dal muro; l'ombra morbida cade un poco in basso ----------
+  // La foto non si altera: solo un fattore di luce uniforme (la stampa sotto il faretto), senza tone mapping.
   const posti = ed.posti;
   const cliccabili = [];
+  const supporti = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), M.supporto, posti.length);
+  const ombre = new T.InstancedMesh(new T.PlaneGeometry(1, 1), M.ombra, posti.length);
   for (const [i, p] of posti.entries()) {
     const g = new T.Group();
     g.position.set(p.x, p.y, p.z); g.rotation.y = p.ry;
-    const ombra = new T.Mesh(new T.PlaneGeometry(p.w * 1.28, p.h * 1.28), M.ombra); ombra.position.set(0.03, -0.04, -0.02); g.add(ombra);
-    const sfondo = Math.abs(Math.sin(p.ry)) > 0.5 ? COLORE.muroLato : COLORE.carta;
+    const sp = p.piccola ? 0.008 : 0.02;
+    const sfondo = p.piccola ? COLORE.provino : COLORE.stampa;
     const foto = new T.Mesh(new T.PlaneGeometry(p.w, p.h), new T.MeshBasicMaterial({ color: COLORE.gesso, toneMapped: false }));
+    foto.position.z = 0.001;
     foto.userData = { posto: i, sfondo }; g.add(foto); cliccabili.push(foto);
-    scene.add(g); p.foto = foto; p.gruppo = g;
+    scene.add(g); g.updateMatrixWorld(true); p.foto = foto; p.gruppo = g;
+    const o = new T.Object3D(); o.position.set(0, 0, -sp / 2); o.scale.set(p.w, p.h, sp); o.updateMatrix();
+    supporti.setMatrixAt(i, g.matrixWorld.clone().multiply(o.matrix));
+    o.position.set(0.012, -0.035 - sp, -0.038); o.scale.set(p.w * 1.2 + 0.05, p.h * 1.2 + 0.05, 1); o.updateMatrix();
+    ombre.setMatrixAt(i, g.matrixWorld.clone().multiply(o.matrix));
   }
+  for (const m of [supporti, ombre]) { m.computeBoundingSphere(); m.userData.foro = true; scene.add(m); }
   // sul tavolo dei Provini, alcune stampe sciolte: condividono il materiale dei provini a parete,
   // quindi si vedono quando quelle sono caricate e non scaricano nulla in più
   for (const a of ed.arredi.filter(x => x.stampe)) {
@@ -205,6 +201,10 @@ export async function apriSale({ dati, entry, annuncia }) {
       m.userData.foro = true;
     });
   }
+  // riflessi del pavimento: le sonde si riprendono ora e poi, con calma, quando le stampe di una sala sono arrivate
+  const sonde = sondeRiflessi({ renderer, scene, ed, pavimenti: inv.pavimenti, materiale: inv.materiali.resina, telefono });
+  const daRiprendere = new Set(); let attesaSonde = 0;
+  const programmaSonda = id => { if ((sonde.sonde.get(id)?.fatta ?? 9) >= (telefono ? 3 : 8)) return; daRiprendere.add(id); clearTimeout(attesaSonde); attesaSonde = setTimeout(() => { for (const a of daRiprendere) sonde.riprendi(a); daRiprendere.clear(); sveglia(); }, telefono ? 1500 : 700); };
   const cartellino = p => {
     // il cartellino a parete accanto alla stampa (le piccole dei Provini non ce l'hanno: c'è il testo di sala)
     if (p.piccola || p.etichetta) return;
@@ -217,9 +217,9 @@ export async function apriSale({ dati, entry, annuncia }) {
       g.fillStyle = '#6b6964'; g.font = `400 ${0.019 * k}px Instrument, sans-serif`;
       righe.slice(2).forEach((r, j) => g.fillText(r, 0.02 * k, (0.11 + j * 0.03) * k, W - 0.04 * k));
     }, false, 1400);
-    mat.map.anisotropy = maxAniso;
+    mat.map.anisotropy = maxAniso; mat.toneMapped = false; mat.color.set('#e6e5e1');
     const e = new T.Mesh(new T.PlaneGeometry(0.42, 0.26), mat);
-    e.position.set(p.w / 2 + 0.42, 1.3 - p.y, 0.0); p.gruppo.add(e); p.etichetta = e;
+    e.position.set(p.w / 2 + 0.42, 1.45 - p.y, -0.036); p.gruppo.add(e); p.etichetta = e;
   };
   const via = p => { if (!p.etichetta) return; p.gruppo.remove(p.etichetta); p.etichetta.material.map.dispose(); p.etichetta.material.dispose(); p.etichetta.geometry.dispose(); p.etichetta = null; };
   const loader = new T.TextureLoader();
@@ -233,7 +233,7 @@ export async function apriSale({ dati, entry, annuncia }) {
     const s = createArtStream({
       slots: indici.map(i => posti[i]), concurrency: 2, ...opzioni,
       load: p => carica(sorgente(p, misuraDi(p))),
-      mount: (t, l) => { const p = posti[indici[l]], m = p.foto.material; p.montata = t; m.map = t; m.color.set(p.foto.userData.sfondo); m.needsUpdate = true; cartellino(p); sveglia(); },
+      mount: (t, l) => { const p = posti[indici[l]], m = p.foto.material; p.montata = t; m.map = t; m.color.set(p.foto.userData.sfondo); m.needsUpdate = true; cartellino(p); programmaSonda(p.area); sveglia(); },
       unmount: (t, l) => {
         const p = posti[indici[l]], m = p.foto.material;
         // anche la versione grande caricata davanti all'opera se ne va con la sua stampa
@@ -263,14 +263,10 @@ export async function apriSale({ dati, entry, annuncia }) {
   const tenuta = () => modo === 'opera' ? scelto : area && ['hall', 'promenade'].includes(area.id) ? ed.asse : (area?.posti?.[0] ?? -1);
 
   function vistaSala(o = occhio, m = mira) {
-    // alle spalle della propria figurina: si vede chi c'è, ma l'occhio va alle stampe. Mai oltre un muro.
-    const dist = telefono ? 3.6 : 3.8, alto = telefono ? 2.65 : 2.5;
-    let d = dist;
-    const qui = areaDi(ed, pos);
-    for (; d > 0.5; d -= 0.2) { const q = { x: pos.x + Math.sin(yaw) * d, z: pos.z + Math.cos(yaw) * d }; if (qui ? contiene(qui.rect, q, 0.25) || (qui.tipo === 'hall' || qui.tipo === 'promenade') && ed.passaggi.some(g => contiene(g.rect, q)) : true) break; }
-    o.set(pos.x + Math.sin(yaw) * d, alto - (dist - d) * 0.15, pos.z + Math.cos(yaw) * d);
-    m.set(pos.x - Math.sin(yaw) * 8, (telefono ? 1.75 : 1.85) + beccheggio * 8, pos.z - Math.cos(yaw) * 8);
-    io.visible = d > 1.2 && modo === 'sala';
+    // in prima persona, ad altezza d'occhi: si guarda come in un museo vero. La propria figurina la vedono gli altri.
+    o.set(pos.x, OCCHI, pos.z);
+    m.set(pos.x - Math.sin(yaw) * 8, OCCHI + 0.12 + beccheggio * 8, pos.z - Math.cos(yaw) * 8);
+    io.visible = false;
   }
   function vistaOpera(i, o = occhio, m = mira) {
     const v = davanti(posti[i], { fov: camera.fov, aspetto: W / H });
@@ -459,7 +455,10 @@ export async function apriSale({ dati, entry, annuncia }) {
   // ---------- disegno: solo quando qualcosa si muove ----------
   function ridimensiona() {
     W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight;
-    renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
+    renderer.setSize(W, H, false); camera.aspect = W / H;
+    // campo visivo naturale: circa 63° in orizzontale sullo schermo largo, 65° in verticale sul telefono in piedi
+    camera.fov = W >= H ? Math.max(38, Math.min(60, 2 * Math.atan(Math.tan(31.5 * Math.PI / 180) / camera.aspect) * 180 / Math.PI)) : 65;
+    camera.updateProjectionMatrix();
     if (modo === 'opera') vistaOpera(scelto); else if (!volo) vistaSala();
     sveglia();
   }
@@ -512,7 +511,7 @@ export async function apriSale({ dati, entry, annuncia }) {
     } else if (modo === 'sala') vistaSala();
     camera.position.copy(occhio); camera.lookAt(mira);
     if (socialController) { ancora = socialController.update(dt, t) || ancora; ancora = true; }
-    renderer.render(scene, camera);
+    if (effetti) effetti.render(); else renderer.render(scene, camera);
     const f = fuoco();
     if (Math.hypot(f.x - (disegna.px ?? 1e9), f.z - (disegna.pz ?? 1e9)) > 0.5) { stream.update(f, { selected: modo === 'opera' ? scelto : tenuta() }); disegna.px = f.x; disegna.pz = f.z; }
     if (ancora || input.active) sveglia();
@@ -520,6 +519,10 @@ export async function apriSale({ dati, entry, annuncia }) {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) sveglia(); });
 
   // ---------- partenza: dal cartellino («Vedila in sala»), da una sala, o dalla hall ----------
+  sonde.tutte();
+  // sul computer, l'occlusione ambientale in tempo reale arriva dopo, senza fermare l'apertura
+  let effetti = null;
+  if (!telefono) import('./effetti.js').then(({ creaEffetti }) => { effetti = creaEffetti(renderer, scene, camera); sveglia(); }).catch(e => console.warn(e));
   document.body.classList.add('in-sala');
   $('#comandi').hidden = false;
   if (telefono) $('#joystick').hidden = false;
@@ -548,7 +551,7 @@ export async function apriSale({ dati, entry, annuncia }) {
     });
     sveglia();
   };
-  window.__sala = { scene, renderer, ed, posti, guardaOpera, tornaSala, vai, cammina, dimostrazione, apriVisore, apriPianta: () => $('#apri-sale').click(),
+  window.__sala = { scene, renderer, camera, ed, posti, qualita, ridisegna: () => (effetti ? effetti.render() : renderer.render(scene, camera)), guardaOpera, tornaSala, vai, cammina, dimostrazione, apriVisore, apriPianta: () => $('#apri-sale').click(),
     poni: (x, z, y) => { modo = 'sala'; scelto = -1; tappe = []; pos.x = x; pos.z = z; yaw = y; cambiaArea(areaDi(ed, pos), { silenzio: true }); vistaSala(); barra(); stream.update(fuoco(), { selected: tenuta(), force: true }); sveglia(); },
     pronte: () => posti.filter(p => p.foto.material.map).length };
   sveglia();

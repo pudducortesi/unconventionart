@@ -3,7 +3,9 @@ import { optimizePhotos } from './optimize-photos.mjs';
 import { buildARModel } from './build-ar-model.mjs';
 import { prepareVendor } from './vendor.mjs';
 import { costruisciFacciata } from './facciata.mjs';
+import { cuociLuce } from './cuoci-luce.mjs';
 import { build } from 'esbuild';
+import { resolve as resolvePath } from 'node:path';
 import { cp, mkdir, rm, readFile, writeFile, readdir, access } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { validatePublishingConfig } from '../js/publishing.js';
@@ -29,6 +31,10 @@ await writeFile('photo-optimization-report.json',JSON.stringify(optimized.report
 
 // Facciata 2D: pagine statiche, immagini 320/768/1536, og-image, dati per le sale.
 const facciata = await costruisciFacciata({ dist:'dist' });
+// Sale: la luce cotta per l'edificio di questa build e le texture procedurali delle superfici (dopo «Entra»).
+const luce = await cuociLuce({ dist:'dist' });
+await cp('images/sale','dist/images/sale',{recursive:true});
+console.log(`Luce delle sale: ${luce.W}×${luce.H}, ${luce.byte} byte, ${luce.ms} ms.`);
 
 const result = await build({
   entryPoints:['js/sala/sala.js','css/sala.css','js/admin.js','css/admin.css','js/avatar-lab.js','css/avatar-lab.css'],
@@ -36,6 +42,8 @@ const result = await build({
   loader:{'.woff2':'file'},
   bundle:true, splitting:true, format:'esm', minify:true, target:'es2022',
   metafile:true, legalComments:'linked',
+  // n8ao e i passaggi di three/examples usano la stessa copia di three.js della scena
+  plugins:[{ name:'una-sola-three', setup(b){ b.onResolve({ filter:/^three$/ }, () => ({ path: resolvePath('vendor/three.module.js') })); } }],
 });
 const outputs = result.metafile.outputs;
 const outputFor = entry => Object.keys(outputs).find(key => outputs[key].entryPoint===entry);
